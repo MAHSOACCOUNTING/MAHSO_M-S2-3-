@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f1e8">
+<title>صندوق و حساب‌ها | ماه‌سو</title>
+<script src="js/jdate.js"></script>
+
+<link rel="stylesheet" href="js/lib/persian-datepicker.min.css?v=9">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:16px;
+ background:#f4f1e8;
+ color:#34372f;
+ font-family:Tahoma,sans-serif;
+ font-size:13px
+}
+
+.container{max-width:850px;margin:auto}
+
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:18px
+}
+
+h2{font-size:18px;color:#526746;margin:0}
+
+button{
+ border:0;
+ border-radius:8px;
+ padding:12px 15px;
+ font-family:Tahoma;
+ font-size:13px;
+ cursor:pointer
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.back{background:#e5e1d6;color:#333}
+.primary{background:#637b5c;color:white}
+.danger{background:#b94d4d;color:white}
+
+.card{
+ background:white;
+ border-radius:13px;
+ padding:15px;
+ margin-bottom:13px;
+ border:1px solid #e8e5dc
+}
+
+.total{
+ background:#637b5c;
+ color:white;
+ border-radius:13px;
+ padding:20px;
+ margin-bottom:15px
+}
+
+.total small{opacity:.9}
+
+.total strong{
+ display:block;
+ font-size:23px;
+ margin:12px 0
+}
+
+.section-title{
+ font-weight:bold;
+ color:#526746;
+ margin-bottom:13px
+}
+
+.accounts{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px
+}
+
+.account{
+ background:white;
+ border:1px solid #e5e1d5;
+ border-radius:10px;
+ padding:15px;
+ cursor:pointer
+}
+
+.account.selected{border:2px solid #637b5c}
+
+.account-name{font-weight:bold;margin-bottom:10px}
+
+.balance{
+ font-size:16px;
+ font-weight:bold;
+ color:#526746
+}
+
+.muted{font-size:11px;color:#888;margin-top:7px}
+
+.actions{
+ display:flex;
+ gap:8px;
+ margin:14px 0;
+ flex-wrap:wrap
+}
+
+.actions button{flex:1;min-width:100px}
+
+.field{margin-bottom:13px}
+
+.field label{
+ display:block;
+ margin-bottom:7px;
+ color:#666
+}
+
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #ddd;
+ border-radius:8px;
+ font-family:Tahoma;
+ font-size:13px;
+ background:white
+}
+
+textarea{min-height:65px;resize:vertical}
+
+.transaction{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:13px 0;
+ border-bottom:1px solid #eee
+}
+
+.transaction:last-child{border-bottom:0}
+
+.tx-title{font-weight:bold}
+.tx-date{font-size:11px;color:#888;margin-top:6px}
+
+.income{
+ color:#39834b;
+ font-weight:bold;
+ white-space:nowrap
+}
+
+.expense{
+ color:#c14e4e;
+ font-weight:bold;
+ white-space:nowrap
+}
+
+.transfer{
+ color:#657b9b;
+ font-weight:bold;
+ white-space:nowrap
+}
+
+.empty{
+ text-align:center;
+ color:#999;
+ padding:25px
+}
+
+.error-box{
+ background:#fff0ef;
+ color:#b94d4d;
+ border:1px solid #f0c9c5;
+ border-radius:9px;
+ padding:12px;
+ margin:10px 0;
+ line-height:1.9;
+ overflow-wrap:anywhere
+}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0008;
+ z-index:20;
+ align-items:center;
+ justify-content:center;
+ padding:15px
+}
+
+.modal.show{display:flex}
+
+.modal-content{
+ width:100%;
+ max-width:450px;
+ max-height:90vh;
+ max-height:90dvh;
+ overflow:auto;
+ background:white;
+ border-radius:14px;
+ padding:18px
+}
+
+.modal-buttons{
+ display:flex;
+ gap:8px;
+ margin-top:15px
+}
+
+.modal-buttons button{flex:1}
+
+#message{
+ color:#b94d4d;
+ margin:10px 0;
+ line-height:1.8
+}
+
+/* پیام موفقیت داخل صفحه */
+.toast{
+ position:fixed;
+ bottom:25px;
+ left:50%;
+ transform:translateX(-50%) translateY(20px);
+ background:#397b4b;
+ color:white;
+ padding:14px 22px;
+ border-radius:12px;
+ box-shadow:0 5px 20px #0002;
+ opacity:0;
+ visibility:hidden;
+ transition:.3s;
+ z-index:100;
+ text-align:center;
+ min-width:230px;
+ max-width:90%;
+ line-height:1.8
+}
+
+.toast.show{
+ opacity:1;
+ visibility:visible;
+ transform:translateX(-50%) translateY(0)
+}
+
+@media(max-width:480px){
+ .accounts{grid-template-columns:1fr}
+}
+
+/* صفحه‌بندی */
+.pagination{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:7px;
+ flex-wrap:wrap;
+ margin-top:15px;
+ padding-top:12px;
+ border-top:1px solid #eee
+}
+
+.pagination button{
+ background:#eeeae0;
+ color:#526746;
+ padding:9px 13px;
+ min-width:38px
+}
+
+.pagination button.active{
+ background:#637b5c;
+ color:white
+}
+
+.pagination button:disabled{opacity:.35}
+
+.page-info{
+ color:#888;
+ font-size:11px;
+ margin:0 5px
+}
+
+/* گزارش PDF (همه استایل‌ها فقط داخل خود گزارش اعمال می‌شوند) */
+#pdfReportArea{
+ display:none;
+ background:white;
+ padding:15px;
+ border-radius:12px;
+ margin:15px 0
+}
+
+#pdfReportArea.ready{display:block}
+
+#pdfReportArea .report-buttons{
+ display:flex;
+ gap:8px;
+ margin-bottom:20px
+}
+
+#pdfReportArea .report-buttons button{flex:1}
+
+#pdfReportArea .rp-title{
+ text-align:center;
+ color:#526746;
+ font-size:23px;
+ margin:10px 0 15px;
+ padding:15px;
+ border-bottom:3px solid #637b5c
+}
+
+#pdfReportArea .info{
+ text-align:center;
+ line-height:2.2;
+ margin:15px 0 22px;
+ padding:12px;
+ background:#f4f1e8;
+ border:1px solid #e5e1d5;
+ border-radius:10px;
+ color:#596d43;
+ font-weight:bold
+}
+
+#pdfReportArea .report-table-wrap{
+ width:100%;
+ max-height:520px;
+ overflow:auto;
+ border:1px solid #e5e1d5;
+ border-radius:12px;
+ -webkit-overflow-scrolling:touch
+}
+
+#pdfReportArea table{
+ width:100%;
+ min-width:900px;
+ border-collapse:collapse
+}
+
+#pdfReportArea th,
+#pdfReportArea td{
+ border:1px solid #e5e3dc;
+ padding:11px 7px;
+ text-align:center;
+ line-height:1.9;
+ overflow-wrap:anywhere
+}
+
+#pdfReportArea th{
+ background:#637b5c;
+ color:white;
+ font-size:12px;
+ position:sticky;
+ top:0
+}
+
+#pdfReportArea td{font-size:11px;min-width:90px}
+#pdfReportArea td:nth-child(1){min-width:50px}
+#pdfReportArea td:nth-child(5){min-width:190px}
+
+#pdfReportArea tbody tr:nth-child(even){background:#f7f6f1}
+
+#pdfReportArea .summary{
+ display:flex;
+ gap:10px;
+ margin-top:20px;
+ font-weight:bold
+}
+
+#pdfReportArea .summary span{
+ flex:1;
+ text-align:center;
+ padding:15px 8px;
+ background:#f4f1e8;
+ border:1px solid #e5e1d5;
+ border-radius:10px;
+ line-height:2
+}
+
+#pdfReportArea .rp-footer{
+ margin-top:25px;
+ padding-top:12px;
+ border-top:1px solid #e5e1d5;
+ text-align:center;
+ color:#888;
+ font-size:10px
+}
+
+/* چاپ: فقط گزارش چاپ می‌شود */
+@page{size:A4 landscape;margin:12mm}
+
+@media print{
+ body{background:white;padding:0}
+ .container{max-width:none}
+ .container>*:not(#pdfReportArea){display:none!important}
+ #pdfReportArea{padding:0;margin:0;border-radius:0}
+ #pdfReportArea .report-buttons{display:none!important}
+ #pdfReportArea .report-table-wrap{max-height:none;overflow:visible;border:0}
+ #pdfReportArea table{min-width:0}
+ #pdfReportArea th{position:static}
+}
+
+/* تقویم حرفه‌ای ماه‌سو */
+.datepicker-plot-area{
+ direction:rtl!important;
+ font-family:Tahoma,sans-serif!important;
+ background:#fffdf8!important;
+ color:#424638!important;
+ border:1px solid #e5e1d5!important;
+ border-radius:20px!important;
+ box-shadow:0 12px 40px rgba(40,50,30,.20)!important;
+ padding:14px!important;
+ overflow:hidden!important;
+ min-width:310px!important
+}
+
+.datepicker-plot-area .datepicker-navigator{
+ display:flex!important;
+ align-items:center!important;
+ background:#596d43!important;
+ border-radius:14px!important;
+ padding:7px!important;
+ margin-bottom:15px!important
+}
+
+.datepicker-plot-area .datepicker-navigator .pwt-btn{
+ background:#71865b!important;
+ color:white!important;
+ border:0!important;
+ border-radius:10px!important;
+ font-family:Tahoma!important;
+ font-weight:bold!important;
+ transition:.2s!important
+}
+
+.datepicker-plot-area .datepicker-navigator .pwt-btn:hover{background:#82976c!important}
+
+.datepicker-plot-area .datepicker-navigator .datepicker-month,
+.datepicker-plot-area .datepicker-navigator .datepicker-year{
+ color:white!important;
+ font-weight:bold!important
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days th{
+ color:#596d43!important;
+ font-weight:bold!important;
+ font-size:12px!important
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span{
+ border-radius:11px!important;
+ margin:3px!important;
+ transition:all .18s ease!important;
+ font-family:Tahoma!important
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span:hover{
+ background:#e9eddf!important;
+ color:#526746!important;
+ transform:scale(1.08)
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span.selected{
+ background:#596d43!important;
+ color:white!important;
+ border-radius:11px!important;
+ box-shadow:0 3px 8px rgba(60,80,40,.22)!important
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span.today{
+ border:2px solid #87996d!important;
+ color:#526746!important;
+ font-weight:bold!important
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span.other-month{color:#c8c8c0!important}
+
+.datepicker-plot-area .datepicker-footer{
+ border-top:1px solid #eee9dc!important;
+ margin-top:12px!important;
+ padding-top:12px!important
+}
+
+.datepicker-plot-area .datepicker-footer .pwt-btn{
+ background:#e9eddf!important;
+ color:#526746!important;
+ border:0!important;
+ border-radius:10px!important;
+ padding:9px 16px!important;
+ font-family:Tahoma!important;
+ font-weight:bold!important
+}
+
+.datepicker-plot-area .datepicker-footer .pwt-btn-submit{
+ background:#596d43!important;
+ color:white!important
+}
+
+/* اندازه مناسب موبایل */
+@media(max-width:480px){
+
+ .datepicker-plot-area{
+  min-width:0!important;
+  width:calc(100vw - 30px)!important;
+  max-width:380px!important;
+  padding:10px!important
+ }
+
+ .datepicker-plot-area .datepicker-day-view .table-days td span{border-radius:9px!important}
+
+ .datepicker-container.pwt-mobile-view{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:12px!important;
+  background:rgba(35,45,30,.25)!important;
+  box-sizing:border-box!important
+ }
+
+ .datepicker-container.pwt-mobile-view .datepicker-plot-area{
+  position:relative!important;
+  top:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:auto!important;
+  width:calc(100vw - 30px)!important;
+  max-width:390px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(100vh - 40px)!important;
+  max-height:calc(100dvh - 40px)!important;
+  margin:auto!important;
+  overflow-y:auto!important
+ }
+
+ .datepicker-container.pwt-mobile-view .datepicker-day-view{
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important
+ }
+
+ .datepicker-container.pwt-mobile-view .datepicker-day-view .month-grid-box{
+  height:auto!important;
+  min-height:0!important;
+  margin:8px 0!important
+ }
+
+ .datepicker-container.pwt-mobile-view .datepicker-day-view .table-days{height:auto!important}
+
+ .datepicker-container.pwt-mobile-view .datepicker-day-view .table-days tr{height:44px!important}
+
+ .datepicker-container.pwt-mobile-view .datepicker-day-view .table-days td,
+ .datepicker-container.pwt-mobile-view .datepicker-day-view .table-days td span{
+  height:44px!important;
+  line-height:44px!important
+ }
+
+}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+
+<div class="container">
+
+ <div class="header">
+  <h2>صندوق و حساب‌ها</h2>
+  <button class="back" onclick="history.back()">بازگشت</button>
+ </div>
+
+ <div class="total">
+  <small>موجودی کل فروشگاه</small>
+  <strong id="totalBalance">در حال محاسبه...</strong>
+  <small>مجموع موجودی حساب‌های فعال</small>
+ </div>
+
+ <div class="card">
+  <div class="section-title">حساب‌های فروشگاه</div>
+  <div class="accounts" id="accountsList">
+   <div class="empty">در حال دریافت حساب‌ها...</div>
+  </div>
+ </div>
+
+ <div class="actions">
+  <button class="primary" onclick="openModal('income')">＋ ثبت دریافت</button>
+  <button class="danger" onclick="openModal('expense')">－ ثبت پرداخت</button>
+  <button class="primary" onclick="openModal('transfer')">⇄ انتقال وجه</button>
+ </div>
+
+ <div class="card">
+  <div class="section-title">خروجی PDF گردش حساب</div>
+
+  <div class="field">
+   <label>از تاریخ</label>
+   <input id="reportStartDate" placeholder="تاریخ شروع شمسی" readonly>
+   <input type="hidden" id="reportStartGregorian">
+  </div>
+
+  <div class="field">
+   <label>تا تاریخ</label>
+   <input id="reportEndDate" placeholder="تاریخ پایان شمسی" readonly>
+   <input type="hidden" id="reportEndGregorian">
+  </div>
+
+  <button class="primary" style="width:100%" onclick="exportTransactionsPDF()">
+   دریافت خروجی PDF
+  </button>
+ </div>
+
+ <div class="card">
+  <div class="section-title" id="historyTitle">گردش تمام حساب‌ها</div>
+
+  <div class="field">
+   <select id="accountFilter" onchange="currentPage=1;renderTransactions()">
+    <option value="all">تمام حساب‌ها</option>
+   </select>
+  </div>
+
+  <div id="transactionsList">
+   <div class="empty">در حال دریافت گردش حساب‌ها...</div>
+  </div>
+
+  <div id="pagination" class="pagination"></div>
+ </div>
+
+ <div class="modal" id="modal">
+  <div class="modal-content">
+
+   <div class="section-title" id="modalTitle">ثبت عملیات</div>
+
+   <div id="singleAccountField" class="field">
+    <label>حساب</label>
+    <select id="accountSelect"></select>
+   </div>
+
+   <div id="transferFields" style="display:none">
+
+    <div class="field">
+     <label>حساب مبدأ</label>
+     <select id="fromAccount"></select>
+    </div>
+
+    <div class="field">
+     <label>حساب مقصد</label>
+     <select id="toAccount"></select>
+    </div>
+
+   </div>
+
+   <div class="field">
+    <label>مبلغ (تومان)</label>
+    <input id="amount" inputmode="numeric" placeholder="مثلاً ۱۰۰۰۰۰۰">
+   </div>
+
+   <div class="field">
+    <label>تاریخ</label>
+    <input id="operationDate" placeholder="انتخاب تاریخ شمسی" readonly>
+    <input type="hidden" id="operationDateGregorian">
+   </div>
+
+   <div class="field">
+    <label>شرح عملیات</label>
+    <textarea id="description" placeholder="توضیحات دلخواه"></textarea>
+   </div>
+
+   <div id="message"></div>
+
+   <div class="modal-buttons">
+    <button class="primary" id="saveButton" onclick="saveOperation()">ثبت</button>
+    <button class="back" onclick="closeModal()">انصراف</button>
+   </div>
+
+  </div>
+ </div>
+
+ <div id="pdfReportArea"></div>
+ <div id="toast" class="toast"></div>
+
+</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+
+<script src="js/lib/moment.min.js?v=9"></script>
+<script src="js/lib/jalali-moment.browser.js?v=9"></script>
+<script src="js/lib/jquery.min.js?v=9"></script>
+<script src="js/lib/persian-date.min.js?v=9"></script>
+<script src="js/lib/persian-datepicker.min.js?v=9"></script>
+<script src="js/nopicker.js"></script>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+let accounts = [];
+let transactions = [];
+let selectedAccount = 'all';
+let operationType = '';
+let toastTimer;
+let currentPage = 1;
+const pageSize = 5;
+
+/* پیام موفقیت */
+function showToast(message){
+ window.mahsoToastAuto(message);
+}
+
+function money(value){
+ return Number(value || 0).toLocaleString('en-US') + ' تومان';
+}
+
+/* تبدیل ارقام فارسی و عربی به انگلیسی (برای کیبورد فارسی گوشی) */
+function toEnglishDigits(value){
+ return String(value || '')
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
+/* تاریخ محلی گوشی به شکل YYYY-MM-DD */
+function localDateKey(value){
+
+ if(!value) return '';
+
+ const d = new Date(value);
+
+ if(isNaN(d.getTime())) return '';
+
+ return d.getFullYear() + '-' +
+  String(d.getMonth() + 1).padStart(2,'0') + '-' +
+  String(d.getDate()).padStart(2,'0');
+}
+
+function accountName(id){
+ const account = accounts.find(a => a.id === id);
+ return account ? account.name : 'حساب نامشخص';
+}
+
+function accountTypeName(type){
+
+ const names = {
+  cash:'صندوق نقدی',
+  bank:'حساب بانکی',
+  pos:'کارت‌خوان',
+  other:'سایر'
+ };
+
+ return names[type] || type;
+}
+
+function transactionTypeName(type){
+
+ const names = {
+  income:'دریافت',
+  expense:'پرداخت',
+  transfer_in:'دریافت انتقال',
+  transfer_out:'انتقال به حساب دیگر'
+ };
+
+ return names[type] || type;
+}
+
+function formatDate(value){
+ if(!value) return "-";
+ if(typeof moment !== "undefined"){
+  return moment(value).locale("fa").format("jYYYY/jMM/jDD - HH:mm");
+ }
+ return String(value);
+}
+
+/* شروع صفحه */
+async function startPage(){
+
+ try{
+
+  const loggedIn = await checkLogin();
+
+  if(!loggedIn){
+   mahsoToast('نشست شما معتبر نیست. لطفاً دوباره وارد شوید.', 'error');
+   location.href = 'index.html';
+   return;
+  }
+
+  await loadData();
+
+  if(window.jQuery && jQuery.fn.pDatepicker){
+   initDatePicker();
+  }else{
+   console.error('Persian Datepicker بارگذاری نشده است.');
+  }
+
+ }catch(error){
+
+  console.error(error);
+
+  el('accountsList').innerHTML =
+   '<div class="error-box">خطا در دریافت اطلاعات: ' +
+   escapeHtml(error.message) + '</div>';
+
+  el('transactionsList').innerHTML =
+   '<div class="error-box">گردش حساب بارگذاری نشد.</div>';
+
+  el('totalBalance').textContent = 'خطا در دریافت اطلاعات';
+ }
+}
+
+/* جلوگیری از نمایش متن خطا به شکل HTML */
+function escapeHtml(value){
+
+ return String(value || '').replace(/[&<>"']/g, function(char){
+
+  return {
+   '&':'&amp;',
+   '<':'&lt;',
+   '>':'&gt;',
+   '"':'&quot;',
+   "'":'&#39;'
+  }[char];
+
+ });
+}
+
+/* تقویم شمسی */
+function initDatePicker(){
+ // غیرفعال شده تا تقویم js/calendar.js فعال بماند
+}
+
+/* دریافت همه تراکنش‌ها (سرور در هر درخواست حداکثر ۱۰۰۰ ردیف می‌دهد) */
+async function loadAllTransactions(){
+
+ const all = [];
+ const step = 1000;
+ let from = 0;
+
+ while(true){
+
+  const {data,error} = await supabaseClient
+   .from('cash_transactions')
+   .select('id,user_id,account_id,transaction_type,amount,transaction_date,description,reference_type,reference_id,reference_line_id')
+   .order('transaction_date',{ascending:false})
+   .order('id',{ascending:false})
+   .range(from, from + step - 1);
+
+  if(error){
+   throw new Error('خطا در دریافت گردش حساب‌ها: ' + error.message);
+  }
+
+  const rows = data || [];
+
+  all.push(...rows);
+
+  if(rows.length < step) break;
+
+  from += step;
+ }
+
+ return all;
+}
+
+/* دریافت حساب‌ها و تراکنش‌ها */
+async function loadData(){
+
+ el('accountsList').innerHTML =
+  '<div class="empty">در حال دریافت حساب‌ها...</div>';
+
+ el('transactionsList').innerHTML =
+  '<div class="empty">در حال دریافت گردش حساب‌ها...</div>';
+
+ const {data:accountData,error:accountError} =
+  await supabaseClient
+   .from('cash_accounts')
+   .select('id,name,account_type,opening_balance,is_active')
+   .eq('is_active',true)
+   .order('name');
+
+ if(accountError){
+  throw new Error('خطا در دریافت حساب‌ها: ' + accountError.message);
+ }
+
+ accounts = accountData || [];
+
+ transactions = await loadAllTransactions();
+
+ renderAccounts();
+ renderTransactions();
+}
+
+/* محاسبه موجودی */
+function calculateBalance(account){
+
+ if(!account) return 0;
+
+ let balance = Number(account.opening_balance || 0);
+
+ transactions.forEach(t => {
+
+  if(t.account_id !== account.id) return;
+
+  const amount = Number(t.amount || 0);
+
+  if(
+   t.transaction_type === 'income' ||
+   t.transaction_type === 'transfer_in'
+  ){
+   balance += amount;
+  }
+
+  if(
+   t.transaction_type === 'expense' ||
+   t.transaction_type === 'transfer_out'
+  ){
+   balance -= amount;
+  }
+
+ });
+
+ return balance;
+}
+
+/* نمایش حساب‌ها */
+function renderAccounts(){
+
+ const total = accounts.reduce(
+  (sum,a) => sum + calculateBalance(a),0
+ );
+
+ el('totalBalance').textContent = money(total);
+
+ el('accountsList').innerHTML = '';
+
+ el('accountFilter').innerHTML =
+  '<option value="all">تمام حساب‌ها</option>';
+
+ if(
+  selectedAccount !== 'all' &&
+  !accounts.some(a => a.id === selectedAccount)
+ ){
+  selectedAccount = 'all';
+ }
+
+ if(!accounts.length){
+
+  el('accountsList').innerHTML =
+   '<div class="empty">حساب فعالی پیدا نشد.</div>';
+
+  return;
+ }
+
+ accounts.forEach(a => {
+
+  const div = document.createElement('div');
+
+  div.className = 'account' +
+   (selectedAccount === a.id ? ' selected' : '');
+
+  const name = document.createElement('div');
+  name.className = 'account-name';
+  name.textContent = a.name;
+
+  const balance = document.createElement('div');
+  balance.className = 'balance';
+  balance.textContent = money(calculateBalance(a));
+
+  const type = document.createElement('div');
+  type.className = 'muted';
+  type.textContent = accountTypeName(a.account_type);
+
+  div.append(name,balance,type);
+
+  div.onclick = () => {
+
+   selectedAccount = a.id;
+   currentPage = 1;
+   el('accountFilter').value = a.id;
+
+   renderAccounts();
+   renderTransactions();
+  };
+
+  el('accountsList').appendChild(div);
+
+  const option = document.createElement('option');
+  option.value = a.id;
+  option.textContent = a.name;
+
+  el('accountFilter').appendChild(option);
+
+ });
+
+ el('accountFilter').value = selectedAccount;
+}
+
+/* نمایش گردش حساب */
+function renderTransactions(){
+
+ const filter = el('accountFilter').value;
+
+ const list = transactions.filter(t =>
+  filter === 'all' || t.account_id === filter
+ );
+
+ el('historyTitle').textContent =
+  filter === 'all'
+   ? 'گردش تمام حساب‌ها'
+   : 'گردش ' + accountName(filter);
+
+ el('transactionsList').innerHTML = '';
+ el('pagination').innerHTML = '';
+
+ if(!list.length){
+  el('transactionsList').innerHTML =
+   '<div class="empty">هنوز گردش حسابی ثبت نشده است.</div>';
+  return;
+ }
+
+ const totalPages = Math.ceil(list.length / pageSize);
+
+ if(currentPage > totalPages){
+  currentPage = totalPages;
+ }
+
+ const start = (currentPage - 1) * pageSize;
+ const pageItems = list.slice(start, start + pageSize);
+
+ pageItems.forEach(t => {
+
+  const type = t.transaction_type;
+
+  const isIncome =
+   type === 'income' || type === 'transfer_in';
+
+  const isTransfer =
+   type === 'transfer_in' || type === 'transfer_out';
+
+  const div = document.createElement('div');
+  div.className = 'transaction';
+
+  const right = document.createElement('div');
+
+  const title = document.createElement('div');
+  title.className = 'tx-title';
+  title.textContent =
+   transactionTypeName(type) + ' - ' + accountName(t.account_id);
+
+  const date = document.createElement('div');
+  date.className = 'tx-date';
+  date.textContent = formatDate(t.transaction_date);
+
+  const desc = document.createElement('div');
+  desc.className = 'tx-date';
+  desc.textContent = t.description || 'بدون شرح';
+
+  right.append(title,date,desc);
+
+  const amount = document.createElement('div');
+  amount.className = isTransfer
+   ? 'transfer'
+   : (isIncome ? 'income' : 'expense');
+
+  amount.textContent =
+   (isIncome ? '+' : '-') + money(t.amount);
+
+  div.append(right,amount);
+
+  el('transactionsList').appendChild(div);
+ });
+
+ /* دکمه‌های صفحه‌بندی */
+ const pagination = el('pagination');
+
+ const previous = document.createElement('button');
+ previous.textContent = 'قبلی';
+ previous.disabled = currentPage === 1;
+ previous.onclick = () => {
+  currentPage--;
+  renderTransactions();
+ };
+
+ pagination.appendChild(previous);
+
+ for(let i = 1; i <= totalPages; i++){
+
+  const button = document.createElement('button');
+  button.textContent = i;
+
+  if(i === currentPage){
+   button.className = 'active';
+  }
+
+  button.onclick = () => {
+   currentPage = i;
+   renderTransactions();
+  };
+
+  pagination.appendChild(button);
+ }
+
+ const next = document.createElement('button');
+ next.textContent = 'بعدی';
+ next.disabled = currentPage === totalPages;
+ next.onclick = () => {
+  currentPage++;
+  renderTransactions();
+ };
+
+ pagination.appendChild(next);
+
+ const info = document.createElement('div');
+ info.className = 'page-info';
+ info.textContent =
+  'صفحه ' + currentPage + ' از ' + totalPages;
+
+ pagination.appendChild(info);
+}
+
+/* پر کردن فهرست حساب‌های پنجره */
+function fillAccountSelects(){
+
+ const selects = [
+  el('accountSelect'),
+  el('fromAccount'),
+  el('toAccount')
+ ];
+
+ selects.forEach(select => {
+
+  select.innerHTML = '';
+
+  accounts.forEach(a => {
+
+   const option = document.createElement('option');
+
+   option.value = a.id;
+   option.textContent = a.name;
+
+   select.appendChild(option);
+
+  });
+
+ });
+
+ if(accounts.length > 1){
+  el('toAccount').selectedIndex = 1;
+ }
+}
+
+/* باز کردن پنجره عملیات */
+function openModal(type){
+
+ if(!accounts.length){
+  showToast('هیچ حساب فعالی وجود ندارد.');
+  return;
+ }
+
+ operationType = type;
+
+ el('modal').classList.add('show');
+
+ el('message').textContent = '';
+ el('amount').value = '';
+ el('description').value = '';
+ el('operationDate').value = '';
+ el('operationDateGregorian').value = '';
+
+ const titles = {
+  income:'ثبت دریافت وجه',
+  expense:'ثبت پرداخت وجه',
+  transfer:'انتقال وجه بین حساب‌ها'
+ };
+
+ el('modalTitle').textContent = titles[type];
+
+ el('singleAccountField').style.display =
+  type === 'transfer' ? 'none' : 'block';
+
+ el('transferFields').style.display =
+  type === 'transfer' ? 'block' : 'none';
+
+ fillAccountSelects();
+
+ if(type !== 'transfer' && selectedAccount !== 'all'){
+  el('accountSelect').value = selectedAccount;
+ }
+
+ el('saveButton').textContent =
+  type === 'income' ? 'ثبت دریافت' :
+  type === 'expense' ? 'ثبت پرداخت' : 'ثبت انتقال';
+}
+
+/* بستن پنجره */
+function closeModal(){
+ el('modal').classList.remove('show');
+}
+
+/* قالب‌بندی مبلغ (ارقام فارسی هم پذیرفته می‌شود) */
+el('amount').addEventListener('input',function(){
+
+ const value = toEnglishDigits(this.value).replace(/[^\d]/g,'');
+
+ this.value = value
+  ? Number(value).toLocaleString('en-US')
+  : '';
+
+});
+
+/* ثبت دریافت، پرداخت و انتقال */
+async function saveOperation(){
+
+ const amount = Number(
+  toEnglishDigits(el('amount').value).replace(/[^\d]/g,'')
+ );
+
+ const date = el('operationDateGregorian').value;
+
+ const description = el('description').value.trim();
+
+ if(!Number.isSafeInteger(amount) || amount <= 0){
+
+  el('message').textContent = 'مبلغ معتبر وارد کنید.';
+  return;
+ }
+
+ if(!date){
+
+  el('message').textContent = 'تاریخ را انتخاب کنید.';
+  return;
+ }
+
+ const transactionDate =
+  new Date(date + 'T12:00:00').toISOString();
+
+ el('saveButton').disabled = true;
+ el('message').textContent = 'در حال ثبت...';
+
+ try{
+
+  if(operationType === 'transfer'){
+
+   const from = el('fromAccount').value;
+   const to = el('toAccount').value;
+
+   if(!from || !to || from === to){
+    throw new Error('حساب مبدأ و مقصد را درست انتخاب کنید.');
+   }
+
+   const fromAccount = accounts.find(a => a.id === from);
+
+   if(calculateBalance(fromAccount) < amount){
+    throw new Error('موجودی حساب مبدأ کافی نیست.');
+   }
+
+   const {error} = await supabaseClient.rpc(
+    'transfer_cash_between_accounts',
+    {
+     p_from_account_id:from,
+     p_to_account_id:to,
+     p_amount:amount,
+     p_transaction_date:transactionDate,
+     p_description:description || 'انتقال وجه بین حساب‌ها'
+    }
+   );
+
+   if(error) throw error;
+
+  }else{
+
+   const accountId = el('accountSelect').value;
+
+   const account = accounts.find(a => a.id === accountId);
+
+   if(!account){
+    throw new Error('حساب انتخاب‌شده معتبر نیست.');
+   }
+
+   if(
+    operationType === 'expense' &&
+    calculateBalance(account) < amount
+   ){
+    throw new Error('موجودی این حساب برای پرداخت کافی نیست.');
+   }
+
+   const {error} = await supabaseClient
+    .from('cash_transactions')
+    .insert({
+     account_id:accountId,
+     transaction_type:operationType,
+     amount:amount,
+     transaction_date:transactionDate,
+     description:description ||
+      (operationType === 'income' ? 'دریافت دستی' : 'پرداخت دستی')
+    });
+
+   if(error) throw error;
+  }
+
+  /* بارگذاری مجدد اطلاعات */
+  currentPage = 1;
+  await loadData();
+
+  closeModal();
+
+  showToast('عملیات با موفقیت ثبت شد.');
+
+ }catch(error){
+
+  console.error(error);
+
+  el('message').textContent =
+   error.message || 'خطا در ثبت عملیات';
+
+ }finally{
+
+  el('saveButton').disabled = false;
+
+  el('saveButton').textContent =
+   operationType === 'income' ? 'ثبت دریافت' :
+   operationType === 'expense' ? 'ثبت پرداخت' : 'ثبت انتقال';
+
+ }
+
+}
+
+/* بستن گزارش PDF */
+function closeReport(){
+ el('pdfReportArea').classList.remove('ready');
+ el('pdfReportArea').innerHTML = '';
+}
+
+/* خروجی PDF گردش حساب */
+function exportTransactionsPDF(){
+
+ const startDate = el('reportStartGregorian').value;
+ const endDate = el('reportEndGregorian').value;
+
+ if(!startDate || !endDate){
+  showToast('تاریخ شروع و پایان را انتخاب کنید.');
+  return;
+ }
+
+ if(startDate > endDate){
+  showToast('تاریخ شروع نباید بعد از تاریخ پایان باشد.');
+  return;
+ }
+
+ const filter = el('accountFilter').value;
+
+ const reportTransactions = transactions.filter(t => {
+
+  const transactionDate = localDateKey(t.transaction_date);
+
+  const matchesAccount =
+   filter === 'all' || t.account_id === filter;
+
+  return matchesAccount &&
+   transactionDate >= startDate &&
+   transactionDate <= endDate;
+
+ });
+
+ if(!reportTransactions.length){
+  showToast('در این بازه تراکنشی پیدا نشد.');
+  return;
+ }
+
+ const accountTitle = filter === 'all'
+  ? 'تمام حساب‌ها'
+  : accountName(filter);
+
+ const startText = el('reportStartDate').value || startDate;
+ const endText = el('reportEndDate').value || endDate;
+
+ const rows = reportTransactions.map((t,index) => {
+
+  const type = t.transaction_type;
+
+  const isIncome =
+   type === 'income' || type === 'transfer_in';
+
+  return `
+   <tr>
+    <td>${index + 1}</td>
+    <td>${escapeHtml(formatDate(t.transaction_date))}</td>
+    <td>${escapeHtml(accountName(t.account_id))}</td>
+    <td>${escapeHtml(transactionTypeName(type))}</td>
+    <td>${escapeHtml(t.description || 'بدون شرح')}</td>
+    <td class="${isIncome ? 'income' : 'expense'}">
+     ${isIncome ? '+' : '-'}${Number(t.amount).toLocaleString('en-US')}
+    </td>
+   </tr>
+  `;
+ }).join('');
+
+ const totalIncome = reportTransactions.reduce((sum,t) =>
+  sum + (
+   t.transaction_type === 'income' ||
+   t.transaction_type === 'transfer_in'
+    ? Number(t.amount)
+    : 0
+  ),0);
+
+ const totalExpense = reportTransactions.reduce((sum,t) =>
+  sum + (
+   t.transaction_type === 'expense' ||
+   t.transaction_type === 'transfer_out'
+    ? Number(t.amount)
+    : 0
+  ),0);
+
+ el('pdfReportArea').innerHTML = `
+
+  <div class="report-buttons">
+   <button class="primary" onclick="window.print()">چاپ / ذخیره PDF</button>
+   <button class="back" onclick="closeReport()">بستن گزارش</button>
+  </div>
+
+  <div class="rp-title">پوشاک ماه‌سو</div>
+
+  <div class="info">
+   گزارش گردش حساب: ${escapeHtml(accountTitle)}<br>
+   از تاریخ ${escapeHtml(startText)} تا ${escapeHtml(endText)}
+  </div>
+
+  <div class="report-table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>ردیف</th>
+      <th>تاریخ</th>
+      <th>حساب</th>
+      <th>نوع عملیات</th>
+      <th>شرح</th>
+      <th>مبلغ (تومان)</th>
+     </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+   </table>
+  </div>
+
+  <div class="summary">
+   <span>مجموع دریافت: ${totalIncome.toLocaleString('en-US')} تومان</span>
+   <span>مجموع پرداخت: ${totalExpense.toLocaleString('en-US')} تومان</span>
+   <span>خالص گردش: ${(totalIncome - totalExpense).toLocaleString('en-US')} تومان</span>
+  </div>
+
+  <div class="rp-footer">
+   گزارش تهیه‌شده از سیستم حسابداری ماه‌سو
+  </div>
+ `;
+
+ el('pdfReportArea').classList.add('ready');
+ el('pdfReportArea').scrollIntoView({behavior:'smooth'});
+}
+
+startPage();
+
+</script>
+
+<script src="js/calendar.js?v=8"></script>
+<script src="js/accounts-manage.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

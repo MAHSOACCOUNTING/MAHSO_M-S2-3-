@@ -1,0 +1,55 @@
+@media screen {
+  body { font-size: 12px; background: #f3f0e6; padding: 6px !important; }
+  .header, .panel, .menu-card { border-radius: 14px; padding: 10px !important; margin-bottom: 8px; box-shadow: 0 2px 10px #596d4314; }
+  .header { background: linear-gradient(110deg, #52663d, #758a56); color: #fff; }
+  .header h2 { color: #fff; font-size: 16px; margin: 0; }
+  .header p { display: none; }
+  h3 { margin: 0 0 8px; font-size: 13px; }
+  .grid { grid-template-columns: 1fr 1fr !important; gap: 6px; }
+  .field { margin-bottom: 6px; }
+  label { margin-bottom: 2px; }
+  input, select { padding: 7px; }
+  textarea { min-height: 36px !important; height: 36px; padding: 7px; }
+  button { padding: 8px 12px; border-radius: 10px; }
+  .muted, .sale-price-note { display: none; }
+  .actions { margin-top: 6px; }
+  .summary-box { max-width: none; }
+  .summary-row { padding: 4px 0; }
+  .table-wrap .item-table { min-width: 0; }
+  .item-table thead { display: none; }
+  .item-table, .item-table tbody { display: block; width: 100%; }
+  .item-table tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: #f7f8f3; border: 1px solid #e1e5d9; border-radius: 12px; padding: 7px; margin-bottom: 6px; }
+  .item-table td { display: block; border: 0; padding: 0; }
+  .item-table input { width: 100%; min-width: 0 !important; }
+  .item-table td::before { display: block; font-size: 10px; color: #777; }
+  .item-table td:nth-child(1) { grid-column: 1 / -1; font-weight: bold; color: #596d43; }
+  .item-table td:nth-child(1)::before { content: 'ردیف '; display: inline; }
+  .item-table td:nth-child(2)::before { content: 'نام کالا'; }
+  .item-table td:nth-child(3)::before { content: 'رنگ'; }
+  .item-table td:nth-child(4)::before { content: 'سایز'; }
+  .item-table td:nth-child(5)::before { content: 'تعداد'; }
+  .item-table td:nth-child(6)::before { content: 'قیمت خرید'; }
+  .item-table td:nth-child(7)::before { content: 'قیمت فروش'; }
+  .item-table td:nth-child(8)::before { content: 'تخفیف'; }
+  .item-table td:nth-child(9)::before { content: 'بارکد'; }
+  .item-table td:nth-child(10)::before { content: 'جمع'; }
+  .item-table td:nth-child(11) { align-self: end; }
+}
+
+/* کادر مشخص برای ورودی‌های قیمت خرید و فروش */
+.item-cost,
+.variant-sale-price,
+#new-variant-price {
+  border: 1px solid #b9c9b2 !important;
+  background: #fff !important;
+  border-radius: 8px !important;
+  min-height: 36px;
+  padding: 7px 9px !important;
+  box-shadow: none !important;
+}
+.item-cost:focus,
+.variant-sale-price:focus,
+#new-variant-price:focus {
+  border-color: #829779 !important;
+  outline: none;
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تأمین‌کنندگان | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#302f29;font:12px Tahoma,sans-serif;line-height:1.8}
+.card{background:#fffdf8;border:1px solid #e4ddce}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1;min-width:0}
+input,select,button{width:100%;font:12px Tahoma;padding:8px;border-radius:9px;border:1px solid #d8d2c2;margin-top:5px;background:#fff}
+button{background:#596d43;color:#fff;border:0}
+.item{border-bottom:1px solid #eee8dd;padding:6px 0}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card" id="message">در حال دریافت...</div>
+<div class="card"><b>بدهی من به تأمین‌کنندگان</b><div id="debts"></div><div id="credits"></div></div>
+<div class="card"><b>مرجوعی کالا به تأمین‌کننده</b>
+  <select id="purchase"></select>
+  <div id="items"></div>
+  <input id="reason" placeholder="دلیل مرجوعی">
+  <button id="calc">محاسبه</button>
+  <div id="settle" style="display:none">
+    <div id="summary"></div>
+    <div id="cashBox"><input id="cash" inputmode="numeric" placeholder="نقدی (تومان)">
+      <select id="account"></select><input id="credit" inputmode="numeric" placeholder="اعتبار نزد تأمین‌کننده"></div>
+    <button id="post">ثبت نهایی مرجوعی</button>
+  </div>
+</div>
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const $ = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString('fa-IR');
+const num = v => Number(String(v).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d]/g, '') || 0);
+const say = t => { $('message').textContent = t; window.scrollTo(0, 0); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+async function run(query) { const { data, error } = await query; if (error) throw error; return data; }
+const sure = (button, text) => {
+  if (button.dataset.sure) return true;
+  button.dataset.sure = '1';
+  button.dataset.text = button.textContent;
+  button.textContent = text;
+  return false;
+};
+const reset = button => { if (button.dataset.sure) button.textContent = button.dataset.text; delete button.dataset.sure; };
+const money = input => input.addEventListener('input', () => {
+  const n = num(input.value);
+  input.value = n ? n.toLocaleString('en-US') : '';
+});
+
+let accounts = [], draft = null;
+
+async function loadDebts() {
+  const rows = await run(db.rpc('supplier_debts'));
+  const credits = await run(db.rpc('supplier_credits'));
+  $('credits').innerHTML = credits.map(c => `<div class="item">اعتبار شما نزد ${esc(c.supplier)}: <b>${fa(c.balance)}</b></div>`).join('');
+  $('debts').innerHTML = rows.length ? '' : '<div class="item">بدهی ندارید.</div>';
+  const options = accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  rows.forEach(r => {
+    const left = r.total - r.paid;
+    const box = document.createElement('div');
+    box.className = 'item';
+    box.innerHTML = `<b>${esc(r.supplier)}</b> | ${esc(r.purchase_number)}<br>مانده: <b>${fa(left)}</b> از ${fa(r.total)}
+      <div class="row"><input inputmode="numeric" value="${left.toLocaleString('en-US')}"><select>${options}</select></div><button>پرداخت</button>`;
+    const input = box.querySelector('input'), button = box.querySelector('button');
+    money(input);
+    input.addEventListener('input', () => reset(button));
+    button.onclick = async () => {
+      if (!sure(button, 'تأیید پرداخت ' + fa(num(input.value)) + '؟')) return;
+      button.disabled = true;
+      try {
+        const d = new Date();
+        const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        await run(db.rpc('add_purchase_payment', { p_purchase_id: r.purchase_id,
+          p_account_id: box.querySelector('select').value, p_amount: num(input.value), p_payment_date: today }));
+        await loadDebts();
+        say('✓ پرداخت ثبت شد.');
+      } catch (e) { say('خطا: ' + e.message); button.disabled = false; reset(button); }
+    };
+    $('debts').appendChild(box);
+  });
+}
+
+async function loadPurchases() {
+  const rows = await run(db.from('purchases').select('id,purchase_number,supplier_id,total_amount')
+    .eq('status', 'posted').order('posted_at', { ascending: false }).limit(50));
+  const suppliers = await run(db.from('suppliers').select('id,name'));
+  $('purchase').innerHTML = '<option value="">انتخاب فاکتور خرید</option>' + rows.map(r =>
+    `<option value="${r.id}">${esc(r.purchase_number)} | ${esc(suppliers.find(s => s.id === r.supplier_id)?.name || '-')} | ${fa(r.total_amount)}</option>`).join('');
+}
+
+$('purchase').onchange = async () => {
+  draft = null;
+  $('settle').style.display = 'none';
+  $('items').innerHTML = '';
+  if (!$('purchase').value) return;
+  const items = await run(db.from('purchase_items').select('id,product_id,variant_id,quantity')
+    .eq('purchase_id', $('purchase').value));
+  const products = await run(db.from('products').select('id,name').in('id', items.map(i => i.product_id)));
+  const variants = await run(db.from('product_variants').select('id,color,size').in('id', items.map(i => i.variant_id)));
+  $('items').innerHTML = items.map(i => {
+    const v = variants.find(x => x.id === i.variant_id);
+    return `<div class="item row"><span>${esc(products.find(p => p.id === i.product_id)?.name)} ${esc(v?.color)} ${esc(v?.size)}<br>خریداری‌شده: ${fa(i.quantity)}</span>
+      <input data-item="${i.id}" inputmode="numeric" placeholder="تعداد مرجوعی"></div>`;
+  }).join('');
+};
+
+const lines = () => [...document.querySelectorAll('[data-item]')]
+  .map(i => ({ purchase_item_id: i.dataset.item, quantity: num(i.value) })).filter(l => l.quantity > 0);
+
+$('items').oninput = () => { draft = null; $('settle').style.display = 'none'; };
+
+$('calc').onclick = async () => {
+  try {
+    if (!lines().length) throw Error('تعداد کالای مرجوعی را وارد کنید.');
+    draft = await run(db.rpc('supplier_return_calc', { p_purchase: $('purchase').value, p_items: lines() }));
+    $('summary').innerHTML = `مبلغ مرجوعی: <b>${fa(draft.amount)}</b><br>کسر از بدهی شما: <b>${fa(draft.debt_reduction)}</b><br>مازاد قابل دریافت: <b>${fa(draft.excess)}</b>`;
+    $('cashBox').style.display = draft.excess ? '' : 'none';
+    $('cash').value = draft.excess.toLocaleString('en-US');
+    $('credit').value = '0';
+    $('settle').style.display = '';
+    say('مبلغ‌ها را بررسی و ثبت کنید.');
+  } catch (e) { say('خطا: ' + e.message); }
+};
+
+[['cash', 'credit'], ['credit', 'cash']].forEach(([a, b]) => {
+  money($(a));
+  $(a).addEventListener('input', () => {
+    const v = Math.min(num($(a).value), draft.excess);
+    $(a).value = v.toLocaleString('en-US');
+    $(b).value = (draft.excess - v).toLocaleString('en-US');
+    reset($('post'));
+  });
+});
+
+$('post').onclick = async () => {
+  if (!sure($('post'), 'ثبت نهایی؟ قابل برگشت نیست')) return;
+  $('post').disabled = true;
+  try {
+    const cash = draft.excess ? num($('cash').value) : 0, credit = draft.excess ? num($('credit').value) : 0;
+    const number = await run(db.rpc('post_supplier_return', { p_purchase: $('purchase').value, p_items: lines(),
+      p_reason: $('reason').value.trim() || null, p_account: $('account').value || null, p_cash: cash, p_credit: credit }));
+    draft = null;
+    $('settle').style.display = 'none';
+    $('items').innerHTML = '';
+    $('purchase').value = '';
+    await loadPurchases();
+    await loadDebts();
+    say('✓ مرجوعی ' + number + ' ثبت شد.');
+  } catch (e) { say('ثبت نشد: ' + e.message); }
+  $('post').disabled = false;
+  reset($('post'));
+};
+
+(async () => {
+  try {
+    accounts = await run(db.from('cash_accounts').select('id,name').eq('is_active', true));
+    $('account').innerHTML = accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    await loadDebts();
+    await loadPurchases();
+    say('بدهی‌ها و مرجوعی تأمین‌کننده');
+  } catch (e) { say('خطا: ' + e.message); }
+})();
+</script>
+<script src="js/home.js"></script>
+</body>
+</html>

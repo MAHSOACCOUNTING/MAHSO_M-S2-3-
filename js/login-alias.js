@@ -1,0 +1,1 @@
+window.MAHSO_ALIASES = { "mahso.shop": "englishgosh@gmail.com" };

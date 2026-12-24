@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرجوعی کالا | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#f4f1e8;color:#302f29;font:13px Tahoma,sans-serif;line-height:1.9}
+.card{background:#fffdf8;border:1px solid #e4ddce;border-radius:14px;padding:12px;margin-bottom:10px}
+.head{background:#596d43;color:#fff;display:flex;justify-content:space-between;align-items:center}
+input,select,button{width:100%;font:13px Tahoma;padding:10px;border-radius:9px;border:1px solid #d8d2c2;background:#fff;margin-top:5px}
+button{background:#596d43;color:#fff;border:0;font-weight:bold}
+button:disabled{opacity:.5}
+.head button{width:auto;margin:0;font-size:20px}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee8dd;padding:8px 0}
+.row span{flex:1}
+.row input{width:80px;text-align:center}
+.hidden{display:none}
+#message{font-weight:bold}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card head"><button id="home">⌂</button><strong>مرجوعی کالا</strong></div>
+<div class="card"><a href="inspection.html" style="display:block;text-align:center;background:#596d43;color:white;padding:10px;border-radius:9px;text-decoration:none">بررسی کالای برگشتی</a></div>
+<div id="message" class="card">در حال دریافت...</div>
+
+<div class="card">
+  فاکتورهای ۴۸ ساعت اخیر
+  <select id="sale"></select>
+  <div id="items"></div>
+  <input id="reason" placeholder="دلیل مرجوعی">
+  <button id="calc">محاسبه مبلغ مرجوعی</button>
+</div>
+
+<div class="card hidden" id="settle">
+  <div id="summary"></div>
+  <div id="refund">
+    بازپرداخت نقدی (تومان)
+    <input id="cash" inputmode="numeric">
+    از حساب
+    <select id="account"></select>
+    بستانکاری مشتری (تومان)
+    <input id="credit" inputmode="numeric">
+  </div>
+  <button id="post">ثبت نهایی مرجوعی</button>
+</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const $ = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString('fa-IR');
+const num = v => Number(String(v)
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[^\d]/g, '') || 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const say = (text, bad) => {
+  $('message').textContent = text;
+  $('message').style.color = bad ? '#b83d35' : '#596d43';
+  window.scrollTo(0, 0);
+};
+async function run(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+let userId, sales = [], customers = {}, lines = [], draftId = null, preview = null;
+
+async function removeDraft() {
+  if (!draftId) return;
+  const id = draftId;
+  draftId = preview = null;
+  $('settle').classList.add('hidden');
+  await db.from('customer_return_refund_accounts').delete().eq('return_id', id);
+  await db.from('customer_return_items').delete().eq('return_id', id);
+  await db.from('customer_returns').delete().eq('id', id).eq('status', 'draft');
+}
+
+async function load() {
+  const { data } = await db.auth.getUser();
+  if (!data.user) throw Error('ابتدا وارد حساب شوید.');
+  userId = data.user.id;
+  const since = new Date(Date.now() - 48 * 3600000).toISOString();
+  sales = await run(db.from('sales')
+    .select('id,sale_number,customer_id,total_amount,sale_type,posted_at')
+    .eq('status', 'posted').gte('posted_at', since)
+    .order('posted_at', { ascending: false }));
+  const people = await run(db.from('customers').select('id,full_name'));
+  people.forEach(c => customers[c.id] = c.full_name);
+  const accounts = await run(db.from('cash_accounts').select('id,name').eq('is_active', true));
+  $('account').innerHTML = accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  $('sale').innerHTML = '<option value="">انتخاب فاکتور</option>' + sales.map(s =>
+    `<option value="${s.id}">MH-S-${esc(s.sale_number)} | ${esc(customers[s.customer_id] || 'مشتری عادی')} | ${fa(s.total_amount)}</option>`).join('');
+  $('items').innerHTML = '';
+  say(sales.length ? 'فاکتور را انتخاب کنید.' : 'در ۴۸ ساعت اخیر فروشی ثبت نشده است.');
+}
+
+$('sale').onchange = async () => {
+  try {
+    await removeDraft();
+    $('items').innerHTML = '';
+    lines = [];
+    const saleId = $('sale').value;
+    if (!saleId) return;
+    lines = await run(db.from('sale_items')
+      .select('id,product_id,variant_id,quantity').eq('sale_id', saleId));
+    const done = await run(db.from('customer_returns').select('id').eq('sale_id', saleId).eq('status', 'posted'));
+    const old = done.length ? await run(db.from('customer_return_items')
+      .select('sale_item_id,quantity').in('return_id', done.map(r => r.id))) : [];
+    const products = await run(db.from('products').select('id,name').in('id', lines.map(l => l.product_id)));
+    const variants = await run(db.from('product_variants').select('id,color,size').in('id', lines.map(l => l.variant_id)));
+    $('items').innerHTML = lines.map((l, i) => {
+      l.left = l.quantity - old.filter(o => o.sale_item_id === l.id).reduce((s, o) => s + o.quantity, 0);
+      const p = products.find(x => x.id === l.product_id);
+      const v = variants.find(x => x.id === l.variant_id);
+      return `<div class="row"><span>${esc(p?.name)} ${esc(v?.color || '')} ${esc(v?.size || '')}<br>قابل مرجوع: ${fa(l.left)}</span>
+        <input id="qty${i}" inputmode="numeric" placeholder="تعداد"></div>`;
+    }).join('');
+  } catch (e) { say(e.message, true); }
+};
+
+$('items').oninput = () => removeDraft();
+
+$('calc').onclick = async () => {
+  $('calc').disabled = true;
+  try {
+    await removeDraft();
+    const sale = sales.find(s => s.id === $('sale').value);
+    if (!sale) throw Error('فاکتور را انتخاب کنید.');
+    const chosen = lines.map((l, i) => ({ ...l, q: num($('qty' + i)?.value || 0) })).filter(l => l.q > 0);
+    if (!chosen.length) throw Error('تعداد را وارد کنید. اگر کادر تعداد دیده نمی‌شود، کمی صبر کنید و فاکتور را دوباره انتخاب کنید.');
+    if (chosen.some(l => l.q > l.left)) throw Error('تعداد بیشتر از مقدار قابل مرجوع است.');
+    const when = Math.max(Date.parse(sale.posted_at) + 1000, Date.now() - 60000);
+    const header = await run(db.from('customer_returns').insert({
+      user_id: userId, sale_id: sale.id, customer_id: sale.customer_id,
+      return_date: new Date(when).toISOString(), status: 'draft',
+      reason: $('reason').value.trim() || null
+    }).select('id').single());
+    draftId = header.id;
+    await run(db.from('customer_return_items').insert(chosen.map(l => ({
+      user_id: userId, return_id: draftId, sale_item_id: l.id,
+      product_id: l.product_id, variant_id: l.variant_id,
+      quantity: l.q, condition_status: 'pending_inspection'
+    }))));
+    preview = await run(db.rpc('preview_customer_return', { p_return_id: draftId }));
+    $('summary').innerHTML = `مبلغ مرجوعی: <b>${fa(preview.return_amount)}</b><br>
+      کسر از بدهی مشتری: <b>${fa(preview.debt_reduction)}</b><br>
+      مبلغ قابل برگشت: <b>${fa(preview.excess_amount)}</b> تومان`;
+    $('refund').classList.toggle('hidden', !preview.excess_amount);
+    $('cash').value = preview.excess_amount;
+    $('credit').value = 0;
+    $('credit').disabled = !sale.customer_id;
+    $('settle').classList.remove('hidden');
+    say('مبلغ‌ها را بررسی و ثبت نهایی کنید.');
+  } catch (e) {
+    await removeDraft();
+    say(e.message, true);
+  }
+  $('calc').disabled = false;
+};
+
+// با تغییر یکی، دیگری خودکار کامل می‌شود
+for (const [a, b] of [['cash', 'credit'], ['credit', 'cash']]) {
+  $(a).oninput = () => {
+    const value = Math.min(num($(a).value), preview.excess_amount);
+    $(a).value = value.toLocaleString("en-US");
+    $(b).value = (preview.excess_amount - value).toLocaleString("en-US");
+  };
+}
+
+$('post').onclick = async () => {
+  if (!preview) return;
+  const cash = preview.excess_amount ? num($('cash').value) : 0;
+  const credit = preview.excess_amount ? num($('credit').value) : 0;
+  if (cash + credit !== preview.excess_amount) return say('جمع نقدی و بستانکاری درست نیست.', true);
+  if (!await ask()) return;
+  $('post').disabled = true;
+  try {
+    await run(db.from('customer_returns').update({
+      refund_method: cash && credit ? 'mixed' : cash ? 'cash' : credit ? 'customer_credit' : null,
+      cash_refund_amount: cash, customer_credit_amount: credit
+    }).eq('id', draftId));
+    await run(db.from('customer_return_refund_accounts').delete().eq('return_id', draftId));
+    if (cash) await run(db.from('customer_return_refund_accounts').insert({
+      user_id: userId, return_id: draftId, account_id: $('account').value, amount: cash
+    }));
+    const result = await run(db.rpc('post_customer_return', { p_return_id: draftId }));
+    draftId = preview = null;
+    $('settle').classList.add('hidden');
+    $('sale').value = '';
+    await load();
+    say('✓ مرجوعی ' + result.return_number + ' ثبت شد.');
+  } catch (e) { say('ثبت نشد: ' + e.message, true); }
+  $('post').disabled = false;
+};
+
+$('home').onclick = () => location.href = 'dashboard.html';
+load().catch(e => say(e.message, true));
+</script>
+<script id="comma-fix">const comma=()=>["cash","credit"].forEach(i=>{const e=document.getElementById(i);e.value=num(e.value).toLocaleString("en-US")});["cash","credit"].forEach(i=>document.getElementById(i).addEventListener("input",comma));new MutationObserver(comma).observe(document.getElementById("summary"),{childList:true});</script>
+<script src="js/confirm.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

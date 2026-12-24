@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<script src="js/jdate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f1e8">
+<title>مدیریت مشتریان | ماه‌سو</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:14px;background:#f4f1e8;
+  color:#34372f;font-family:Tahoma,sans-serif
+}
+.header,.section{
+  background:#fff;border:1px solid #e5e1d5;
+  border-radius:14px;padding:15px;margin-bottom:14px
+}
+.brand{font-size:22px;font-weight:bold;color:#68784f}
+.subtitle{font-size:12px;color:#777;margin-top:7px}
+h2{font-size:16px;color:#414b35;margin:0 0 14px}
+h3{
+  font-size:14px;color:#596d43;margin:20px 0 10px;
+  padding-bottom:8px;border-bottom:1px solid #e5e1d5
+}
+label{
+  display:block;font-size:12px;font-weight:bold;
+  margin:12px 0 6px;color:#55594c
+}
+input,textarea{
+  width:100%;padding:11px;border:1px solid #d8d2c2;
+  border-radius:9px;font:13px Tahoma;background:#fff;color:#34372f
+}
+input:focus,textarea:focus{outline:none;border-color:#68784f}
+textarea{min-height:70px;resize:vertical}
+button{
+  border:0;border-radius:8px;padding:10px 13px;
+  background:#596d43;color:#fff;font:12px Tahoma;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.toolbar,.actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.search{flex:1;min-width:170px}
+.btn-gray{background:#888}
+.btn-blue{background:#1976d2}
+.btn-red{background:#b83d35}
+.btn-light{background:#e8e5da;color:#414b35}
+.btn-gold{background:#9b7830}
+
+.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 12px
+}
+.full{grid-column:1/-1}
+
+.customer-card{
+  border:1px solid #e5e1d5;border-radius:11px;
+  padding:13px;margin-top:11px;background:#fff
+}
+.customer-name{font-size:14px;font-weight:bold;color:#414b35}
+.detail{
+  font-size:12px;color:#777;line-height:1.9;
+  margin-top:5px;overflow-wrap:anywhere
+}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.badge{
+  display:inline-block;padding:5px 8px;border-radius:7px;
+  font-size:10px;background:#e8e5da;color:#555
+}
+.badge.vip{background:#f4e8bd;color:#765716}
+.badge.loyal{background:#e0eddf;color:#35633a}
+.badge.debt{background:#f6dddd;color:#a22d2d}
+.badge.birthday{background:#f9e5ed;color:#9b4264}
+
+.customer-actions{
+  display:flex;gap:7px;flex-wrap:wrap;margin-top:12px
+}
+.message{font-size:12px;line-height:1.9;margin-top:10px;overflow-wrap:anywhere}
+.empty{text-align:center;color:#888;font-size:13px;padding:24px 8px}
+.required{color:#c62828}
+.hidden{display:none!important}
+
+.detail-panel{
+  background:#f8f7f2;border:1px solid #e5e1d5;
+  border-radius:9px;padding:12px;margin-top:12px
+}
+.invoice{
+  border-bottom:1px solid #e5e1d5;padding:9px 0;
+  font-size:12px;line-height:1.9
+}
+.invoice:last-child{border-bottom:0}
+.stat-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;margin-top:10px
+}
+.stat{
+  background:#f4f1e8;border-radius:9px;padding:10px;
+  font-size:11px;line-height:1.8
+}
+.stat strong{display:block;color:#596d43;font-size:14px}
+.footer{text-align:center;color:#999;font-size:11px;margin:25px 0}
+
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px
+}
+.dashboard-card{
+  min-height:105px;
+  padding:12px;
+  border:1px solid #e5e1d5;
+  border-radius:11px;
+  background:#f8f7f2;
+  color:#414b35;
+  text-align:right;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:9px
+}
+.dashboard-card.active{
+  outline:2px solid #68784f;
+  background:#edf0e7
+}
+.dashboard-card .card-title{
+  font-size:12px;font-weight:bold
+}
+.dashboard-card .card-number{
+  font-size:23px;font-weight:bold;color:#596d43
+}
+.dashboard-card .card-description{
+  font-size:10px;color:#777;line-height:1.6
+}
+.dashboard-card.vip-card .card-number{color:#9b7830}
+.dashboard-card.debt-card .card-number{color:#b83d35}
+.dashboard-card.birthday-card .card-number{color:#a64e70}
+
+.filter-info{
+  font-size:11px;color:#68784f;
+  margin-top:12px;line-height:1.8
+}
+
+.modal{
+  position:fixed;inset:0;background:#0008;z-index:10;
+  display:flex;align-items:center;justify-content:center;padding:18px
+}
+.modal-box{
+  width:100%;max-width:350px;background:#fff;
+  border-radius:13px;padding:18px
+}
+
+@media(max-width:480px){
+  body{padding:9px}
+  .form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+
+<div class="header">
+  <div class="brand">MAHSO</div>
+  <div class="subtitle">مدیریت مشتریان پوشاک ماه‌سو 🌿</div>
+</div>
+
+
+
+<!-- تنظیمات پیام مشتریان -->
+<div class="section" id="customerMessageSettings">
+  <h2>تنظیمات پیام مشتریان</h2>
+  <label>متن پیام عمومی مشتری</label>
+  <textarea id="customerWelcomeTemplate">سلام {نام} عزیز، از همراهی شما با پوشاک ماه‌سو سپاسگزاریم.</textarea>
+  <div class="toolbar">
+    <button id="saveCustomerMessageSettings" type="button">ذخیره تنظیمات پیام</button>
+  </div>
+  <div id="customerSettingsMessage" class="message"></div>
+  <div class="detail">متن پیام عمومی فقط برای پیام‌های معمول مشتری استفاده می‌شود. پیام فاکتور از اطلاعات همان فاکتور ساخته می‌شود.</div>
+</div>
+<!-- فهرست مشتریان -->
+<div class="section">
+  <h2>فهرست مشتریان</h2>
+
+  <div class="toolbar">
+    <input id="customerSearch" class="search" type="search"
+      placeholder="جستجوی نام، شماره یا شناسه...">
+    <button id="addCustomerBtn" type="button">+ افزودن مشتری</button>
+  </div>
+
+  <div id="customerMessage" class="message"></div>
+</div>
+
+<!-- فرم مشتری -->
+<div class="section hidden" id="customerFormSection">
+  <h2 id="formTitle">ثبت مشتری جدید</h2>
+
+  <form id="customerForm">
+    <div class="form-grid">
+
+      <div class="full">
+        <label>نام و نام خانوادگی <span class="required">*</span></label>
+        <input id="fullName" required placeholder="نام مشتری">
+      </div>
+
+      <div>
+        <label>شماره تماس</label>
+        <input id="phone" type="tel" placeholder="شماره موبایل">
+      </div>
+
+      <div>
+        <label>تاریخ تولد</label>
+        <input id="birthDate" type="date">
+      </div>
+
+      <div class="full">
+        <label>آدرس</label>
+        <textarea id="address" placeholder="آدرس مشتری"></textarea>
+      </div>
+    </div>
+
+    <h3>اطلاعات پیام‌رسان‌ها</h3>
+
+    <div class="form-grid">
+      <div>
+        <label>شناسه یا شماره روبیکا</label>
+        <input id="rubikaContact" placeholder="شناسه روبیکا">
+      </div>
+
+      <div>
+        <label>شناسه یا شماره بله</label>
+        <input id="baleContact" placeholder="شناسه بله">
+      </div>
+
+      <div>
+        <label>نام برنامه دیگر</label>
+        <input id="otherAppName" placeholder="مثلاً ایتا">
+      </div>
+
+      <div>
+        <label>شناسه برنامه دیگر</label>
+        <input id="otherAppUserId" placeholder="شناسه کاربری">
+      </div>
+
+      <div class="full">
+        <label>توضیحات</label>
+        <textarea id="notes" placeholder="توضیحات مشتری"></textarea>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-top:17px">
+      <button id="saveCustomerBtn" type="submit">ذخیره مشتری</button>
+      <button id="cancelCustomerBtn" class="btn-gray" type="button">انصراف</button>
+    </div>
+
+  </form>
+
+  <div id="formMessage" class="message"></div>
+</div>
+
+<!-- لیست نتایج -->
+<div class="section">
+  <h2 id="customerListTitle">مشتریان ثبت‌شده</h2>
+  <div id="customerList" class="empty">در حال دریافت اطلاعات...</div>
+</div>
+
+<!-- پنجره تأیید حذف -->
+<div id="confirmModal" class="modal hidden">
+  <div class="modal-box">
+    <h2>تأیید حذف مشتری</h2>
+    <div id="confirmText" class="message"></div>
+    <div class="toolbar" style="margin-top:18px">
+      <button id="confirmDeleteBtn" class="btn-red">حذف مشتری</button>
+      <button id="cancelDeleteBtn" class="btn-gray">انصراف</button>
+    </div>
+  </div>
+</div>
+<!-- داشبورد مشتریان -->
+<div class="section">
+  <h2>داشبورد مشتریان</h2>
+
+  <div class="dashboard-grid">
+
+    <button type="button"
+      class="dashboard-card vip-card"
+      data-filter="vip">
+      <span class="card-title">👑 مشتریان VIP</span>
+      <span class="card-number" id="vipCount">۰</span>
+      <span class="card-description">
+        خرید حداقل ۳۰ میلیون تومان در ۱۲ ماه اخیر
+      </span>
+    </button>
+
+    <button type="button"
+      class="dashboard-card"
+      data-filter="loyal">
+      <span class="card-title">⭐ مشتریان وفادار</span>
+      <span class="card-number" id="loyalCount">۰</span>
+      <span class="card-description">
+        حداقل ۵ فاکتور قطعی در ۱۲ ماه اخیر
+      </span>
+    </button>
+
+    <button type="button"
+      class="dashboard-card debt-card"
+      data-filter="debt">
+      <span class="card-title">⚠️ مشتریان بدحساب</span>
+      <span class="card-number" id="debtCount">۰</span>
+      <span class="card-description">
+        دارای قسط سررسیدگذشته و پرداخت‌نشده
+      </span>
+    </button>
+
+    <button type="button"
+      class="dashboard-card birthday-card"
+      data-filter="birthday">
+      <span class="card-title">🎂 تولدهای این ماه</span>
+      <span class="card-number" id="birthdayCount">۰</span>
+      <span class="card-description">
+        مشتریانی که این ماه تولدشان است
+      </span>
+    </button>
+
+  </div>
+
+  <div id="dashboardFilterInfo" class="filter-info">
+    برای مشاهده مشتریان هر گروه، کارت مربوطه را لمس کن.
+  </div>
+</div>
+<div class="footer">MAHSO ACCOUNTING © 2026</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script src="js/db.js?v=3"></script>
+<script>
+const db = window.db || window.supabaseClient;
+
+const customerList = document.getElementById("customerList");
+const customerMessage = document.getElementById("customerMessage");
+const customerFormSection = document.getElementById("customerFormSection");
+const customerForm = document.getElementById("customerForm");
+const saveCustomerBtn = document.getElementById("saveCustomerBtn");
+
+let customersCache = [];
+let salesCache = [];
+let itemsCache = [];
+let productsCache = [];
+let variantsCache = [];
+let contractsCache = [];
+let paymentsCache = [];
+let installmentScheduleCache = [];
+
+let editingCustomerId = null;
+let currentUserId = null;
+let customerToDelete = null;
+
+let activeDashboardFilter = null;
+
+let VIP_LIMIT = 30000000;
+let LOYAL_LIMIT = 5;
+
+function el(id){
+  return document.getElementById(id);
+}
+
+function value(id){
+  return el(id).value.trim();
+}
+
+function showMessage(element,message,color){
+  element.textContent = message || "";
+  element.style.color = color || "#68784f";
+}
+
+function money(amount){
+  return Number(amount || 0).toLocaleString("fa-IR") + " تومان";
+}
+
+const CUSTOMER_MSG_SETTINGS_KEY = "mahso_customers_message_settings_v1";
+
+const DEFAULT_CUSTOMER_TEMPLATE =
+  "سلام {نام} عزیز، از همراهی شما با پوشاک ماه‌سو سپاسگزاریم.";
+
+
+function loadCustomerMessageSettings(){
+  try{
+    const saved = JSON.parse(
+      localStorage.getItem(CUSTOMER_MSG_SETTINGS_KEY) || "{}"
+    );
+    el("customerWelcomeTemplate").value =
+      saved.welcome || DEFAULT_CUSTOMER_TEMPLATE;
+  }catch(error){
+    el("customerWelcomeTemplate").value = DEFAULT_CUSTOMER_TEMPLATE;
+}
+
+}
+function saveCustomerMessageSettings(){
+  const settings = {
+    welcome:el("customerWelcomeTemplate").value,
+  };
+
+  try{
+    localStorage.setItem(
+      CUSTOMER_MSG_SETTINGS_KEY,
+      JSON.stringify(settings)
+    );
+    el("customerSettingsMessage").textContent =
+      "تنظیمات پیام با موفقیت ذخیره شد.";
+    el("customerSettingsMessage").style.color = "#388e3c";
+  }catch(error){
+    el("customerSettingsMessage").textContent =
+      "ذخیره تنظیمات انجام نشد: " + error.message;
+  }
+}
+
+function getTehranDateTime(value){
+  if(!value) return {date:"—",time:"—"};
+
+  const d = new Date(value);
+  if(Number.isNaN(d.getTime())) return {date:"—",time:"—"};
+
+  const parts = new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Asia/Tehran",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit",
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit",
+    hourCycle:"h23"
+  }).formatToParts(d);
+
+  const get = type => {
+    const p = parts.find(x => x.type === type);
+    return p ? p.value : "";
+  };
+
+  return {
+    date:get("year") + "-" + get("month") + "-" + get("day"),
+    time:get("hour") + ":" + get("minute") + ":" + get("second")
+  };
+}
+
+function formatGregorianDateTime(value){
+  const dt = getTehranDateTime(value);
+  return dt.date + " " + dt.time;
+}
+
+function makeCustomerMessage(customer,sale){
+  if(!sale){
+    return el("customerWelcomeTemplate").value.replace(/{نام}/g,customer.full_name || "");
+  }
+
+  const faNumber = value => Number(value || 0).toLocaleString("fa-IR");
+  const total = Number(sale.total_amount || 0);
+  const paid = Number(sale.paid_amount || 0);
+  const remaining = Math.max(0,total-paid);
+  const names = {cash:"نقدی",pos:"کارت‌خوان",mixed:"ترکیبی",consignment:"امانی",installment:"اقساطی"};
+
+  const lines = [
+    "فروشگاه ماه‌سو",
+    "نوع فروش: " + (names[sale.sale_type] || "نامشخص"),
+    "فاکتور: " + (sale.sale_number || ""),
+    "تاریخ: " + formatDate(String(sale.sale_date).slice(0,10))
+  ];
+
+  getSaleItems(sale.id).forEach(item => {
+    const variant = getVariant(item.variant_id);
+    const color = variant && variant.color ? variant.color : "-";
+    const size = variant && variant.size ? variant.size : "-";
+    const quantity = Number(item.quantity || 0);
+    const amount = item.final_line_total != null
+      ? Number(item.final_line_total)
+      : quantity * Number(item.unit_price || 0) - Number(item.item_discount || 0);
+    lines.push(
+      getProductName(item.product_id) + " (" + color + "/" + size + ") × " +
+      faNumber(quantity) + " = " + faNumber(amount)
+    );
+  });
+
+  lines.push("مبلغ کل: " + faNumber(total) + " تومان");
+  lines.push("دریافتی: " + faNumber(paid) + " تومان");
+  lines.push("مانده: " + faNumber(remaining) + " تومان");
+
+  if(sale.sale_type === "installment"){
+    const contract = contractsCache.find(c => c.sale_id === sale.id);
+    if(contract){
+      const schedule = installmentScheduleCache
+        .filter(x => x.contract_id === contract.id)
+        .sort((a,b) => Number(a.installment_number)-Number(b.installment_number));
+      schedule.forEach(x => lines.push(
+        "قسط " + faNumber(x.installment_number) + ": " +
+        formatDate(x.due_date) + " - " + faNumber(x.amount) + " تومان"
+      ));
+    }
+  }
+
+  if(sale.sale_type === "consignment"){
+    const baseDate = new Date(sale.posted_at || sale.created_at);
+    if(!Number.isNaN(baseDate.getTime())){
+      const until = new Date(baseDate.getTime() + 48 * 3600000);
+      const untilText = new Intl.DateTimeFormat("fa-IR",{
+        timeZone:"Asia/Tehran",dateStyle:"medium",timeStyle:"short"
+      }).format(until);
+      lines.push("⏰ مهلت پس دادن کالای امانی ۴۸ ساعت است (تا " + untilText + ").");
+      lines.push("پس از این مهلت امکان مرجوعی وجود ندارد و مبلغ باید تسویه شود.");
+    }
+  }
+
+  return lines.join("\n");
+}
+
+async function sendCustomerMessage(customer,sale,channel){
+  const message = makeCustomerMessage(customer,sale);
+
+  if(channel === "sms"){
+    const phone = String(customer.phone || "").replace(/[^\d+]/g,"");
+
+    if(!phone){
+      showMessage(customerMessage,"شماره تماس این مشتری ثبت نشده است.","#b83d35");
+      return;
+    }
+
+    window.location.href =
+      "sms:" + phone + "?body=" + encodeURIComponent(message);
+    return;
+  }
+
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title:"پیام پوشاک ماه‌سو",
+        text:message
+      });
+    }catch(error){
+      if(error.name !== "AbortError"){
+        showMessage(customerMessage,"اشتراک‌گذاری انجام نشد: " + error.message,"#b83d35");
+      }
+    }
+  }else if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      await navigator.clipboard.writeText(message);
+      showMessage(customerMessage,"متن پیام کپی شد؛ آن را در برنامه موردنظر ارسال کن.","#388e3c");
+    }catch(error){
+      showMessage(customerMessage,"امکان کپی پیام وجود ندارد.","#b83d35");
+    }
+  }else{
+    showMessage(customerMessage,"اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.","#b83d35");
+  }
+}
+
+function addMessageButtons(container,customer,sale){
+  const group = document.createElement("div");
+  group.className = "customer-actions";
+
+  [
+    ["پیامک","sms"],
+    ["روبیکا","rubika"],
+    ["بله","bale"]
+  ].forEach(([label,channel]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-light";
+    button.textContent = label;
+
+    if(channel === "sms" && !customer.phone){
+      button.disabled = true;
+      button.title = "شماره تماس مشتری ثبت نشده است";
+    }
+
+    button.addEventListener("click",() =>
+      sendCustomerMessage(customer,sale,channel)
+    );
+
+    group.appendChild(button);
+  });
+
+  container.appendChild(group);
+}
+
+function downloadCustomerVcf(customer){
+  if(!customer || !customer.phone){
+    showMessage(customerMessage,"شماره تماس مشتری ثبت نشده است.","#b83d35");
+    return;
+  }
+  const fullName = String(customer.full_name || "مشتری").trim();
+  const cleanPhone = String(customer.phone || "").replace(/[^\d+]/g,"");
+  const vcfContent = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "FN:" + fullName,
+    "N:" + fullName + ";;;;",
+    "TEL;TYPE=CELL:" + cleanPhone,
+    customer.address ? "ADR;TYPE=HOME:;;" + String(customer.address).replace(/[\r\n]+/g," ") + ";;;;" : "",
+    customer.notes ? "NOTE:" + String(customer.notes).replace(/[\r\n]+/g," ") : "",
+    "END:VCARD"
+  ].filter(Boolean).join("\r\n");
+  const blob = new Blob([vcfContent],{type:"text/vcard;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fullName + ".vcf";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function formatDate(date){
+  if(!date) return "—";
+
+  const parts = String(date).split("-");
+
+  if(parts.length !== 3) return date;
+
+  const d = new Date(
+    Number(parts[0]),
+    Number(parts[1])-1,
+    Number(parts[2])
+  );
+
+  if(Number.isNaN(d.getTime())) return date;
+
+  return new Intl.DateTimeFormat("fa-IR").format(d);
+}
+
+function todayISO(){
+  const d = new Date();
+
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+
+  return `${y}-${m}-${day}`;
+}
+
+function todayISODate(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+
+  return `${y}-${m}-${d}`;
+}
+
+function resetCustomerForm(){
+  customerForm.reset();
+  editingCustomerId = null;
+
+  el("formTitle").textContent = "ثبت مشتری جدید";
+  saveCustomerBtn.textContent = "ذخیره مشتری";
+
+  showMessage(el("formMessage"),"");
+}
+
+function openCustomerForm(){
+  resetCustomerForm();
+
+  customerFormSection.classList.remove("hidden");
+  el("fullName").focus();
+
+  customerFormSection.scrollIntoView({behavior:"smooth"});
+}
+
+function closeCustomerForm(){
+  customerFormSection.classList.add("hidden");
+  resetCustomerForm();
+}
+
+function getCustomerSales(customerId){
+  return salesCache.filter(s => s.customer_id === customerId);
+}
+
+function getCustomerContracts(customerId){
+  return contractsCache.filter(c => c.customer_id === customerId);
+}
+
+function getContractPaid(contractId){
+  return paymentsCache
+    .filter(p => p.contract_id === contractId)
+    .reduce((sum,p) => sum + Number(p.amount || 0),0);
+}
+
+function getContractRemaining(contract){
+  return Math.max(
+    0,
+    Number(contract.total_amount || 0) -
+    Number(contract.initial_paid_amount || 0) -
+    getContractPaid(contract.id)
+  );
+}
+
+function getCustomerDebtInfo(customerId){
+  const contracts = getCustomerContracts(customerId);
+
+  let totalDebt = 0;
+  let overdueDebt = 0;
+  const overdueContracts = [];
+
+  contracts.forEach(contract => {
+    if(contract.status !== "active") return;
+
+    const remaining = getContractRemaining(contract);
+
+    totalDebt += remaining;
+
+    if(
+      remaining > 0 &&
+      contract.next_due_date &&
+      contract.next_due_date < todayISO()
+    ){
+      overdueDebt += remaining;
+
+      overdueContracts.push({
+        contract,
+        remaining
+      });
+    }
+  });
+
+  return {
+    totalDebt,
+    overdueDebt,
+    overdueContracts
+  };
+}
+
+function getCustomerStats(customer){
+  const sales = getCustomerSales(customer.id);
+
+  const now = new Date();
+  const cutoff = new Date(now);
+
+  cutoff.setFullYear(cutoff.getFullYear()-1);
+
+  const cutoffDate = todayISODate(cutoff);
+
+  const recentSales = sales.filter(s =>
+    (s.sale_date || "") >= cutoffDate
+  );
+
+  const recentTotal = recentSales.reduce(
+    (sum,s) => sum + Number(s.total_amount || 0),
+    0
+  );
+
+  const debt = getCustomerDebtInfo(customer.id);
+
+  return {
+    allSales:sales,
+    recentSales,
+    recentTotal,
+
+    totalSales:sales.reduce(
+      (sum,s) => sum + Number(s.total_amount || 0),
+      0
+    ),
+
+    loyal:recentSales.length >= LOYAL_LIMIT,
+    vip:recentTotal >= VIP_LIMIT,
+
+    debt
+  };
+}
+
+function isBirthdayThisMonth(customer){
+  if(!customer.birth_date) return false;
+
+  const parts = String(customer.birth_date).split("-");
+
+  if(parts.length !== 3) return false;
+
+  const birthMonth = Number(parts[1]);
+  const currentMonth = new Date().getMonth()+1;
+
+  return birthMonth === currentMonth;
+}
+
+function isCustomerInFilter(customer,filter){
+  const stats = getCustomerStats(customer);
+
+  if(filter === "vip") return stats.vip;
+  if(filter === "loyal") return stats.loyal;
+
+  if(filter === "debt"){
+    return stats.debt.overdueContracts.length > 0;
+  }
+
+  if(filter === "birthday"){
+    return isBirthdayThisMonth(customer);
+  }
+
+  return true;
+}
+
+/* محاسبه و نمایش داشبورد */
+
+function renderDashboard(){
+  let vip = 0;
+  let loyal = 0;
+  let debt = 0;
+  let birthday = 0;
+
+  customersCache.forEach(customer => {
+    const stats = getCustomerStats(customer);
+
+    if(stats.vip) vip++;
+    if(stats.loyal) loyal++;
+
+    if(stats.debt.overdueContracts.length > 0){
+      debt++;
+    }
+
+    if(isBirthdayThisMonth(customer)){
+      birthday++;
+    }
+  });
+
+  el("vipCount").textContent = vip.toLocaleString("fa-IR");
+  el("loyalCount").textContent = loyal.toLocaleString("fa-IR");
+  el("debtCount").textContent = debt.toLocaleString("fa-IR");
+  el("birthdayCount").textContent = birthday.toLocaleString("fa-IR");
+
+  document.querySelectorAll(".dashboard-card").forEach(card => {
+    card.classList.toggle(
+      "active",
+      card.dataset.filter === activeDashboardFilter
+    );
+  });
+
+  const labels = {
+    vip:"مشتریان VIP",
+    loyal:"مشتریان وفادار",
+    debt:"مشتریان دارای قسط معوق",
+    birthday:"مشتریان متولد این ماه"
+  };
+
+  el("dashboardFilterInfo").textContent =
+    activeDashboardFilter
+      ? "فیلتر فعال: " + labels[activeDashboardFilter] +
+        " | برای نمایش همه مشتریان، همین کارت را دوباره لمس کن."
+      : "برای مشاهده مشتریان هر گروه، کارت مربوطه را لمس کن.";
+}
+
+/* دریافت اطلاعات */
+
+async function loadCustomers(){
+  customerList.textContent = "در حال دریافت اطلاعات...";
+
+  try{
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    if(!sessionData.session){
+      customerList.textContent = "لطفاً ابتدا وارد حساب کاربری شو.";
+      return;
+    }
+
+    currentUserId = sessionData.session.user.id;
+
+    const {data:customers,error:customerError} = await db
+      .from("customers")
+      .select(`
+        id,full_name,phone,address,notes,birth_date,
+        rubika_contact,bale_contact,other_app_name,
+        other_app_user_id,created_at
+      `)
+      .eq("user_id",currentUserId)
+      .order("full_name",{ascending:true});
+
+    if(customerError) throw customerError;
+
+    customersCache = customers || [];
+
+    await loadCustomerRelatedData();
+
+    renderDashboard();
+    renderCustomers();
+
+    showMessage(
+      customerMessage,
+      "تعداد مشتریان: " + customersCache.length,
+      "#596d43"
+    );
+
+  }catch(error){
+    console.error(error);
+    customerList.textContent =
+      "خطا در دریافت اطلاعات: " + error.message;
+  }
+}
+
+async function loadCustomerRelatedData(){
+  salesCache = [];
+  itemsCache = [];
+  productsCache = [];
+  variantsCache = [];
+  contractsCache = [];
+  paymentsCache = [];
+  installmentScheduleCache = [];
+
+  const customerIds = customersCache.map(c => c.id);
+
+  if(!customerIds.length) return;
+
+  /* فاکتورهای قطعی */
+
+  const {data:sales,error:salesError} = await db
+    .from("sales")
+    .select("id,customer_id,sale_number,sale_date,created_at,posted_at,total_amount,paid_amount,sale_type,status")
+    .in("customer_id",customerIds)
+    .eq("status","posted");
+
+  if(salesError) throw salesError;
+
+  salesCache = sales || [];
+
+  /* اطلاعات قراردادها فقط برای محاسبه وضعیت معوق */
+
+  const {data:contracts,error:contractsError} = await db
+    .from("installment_contracts")
+    .select(`
+      id,customer_id,sale_id,total_amount,initial_paid_amount,
+      next_due_date,status
+    `)
+    .in("customer_id",customerIds);
+
+  if(contractsError) throw contractsError;
+
+  contractsCache = contracts || [];
+
+  const contractIds = contractsCache.map(c => c.id);
+
+  if(contractIds.length){
+    const {data:payments,error:paymentsError} = await db
+      .from("installment_payments")
+      .select("id,contract_id,amount")
+      .in("contract_id",contractIds);
+
+    if(paymentsError) throw paymentsError;
+
+    paymentsCache = payments || [];
+  }
+
+  /* برنامه اقساط قراردادها */
+  if(contractIds.length){
+    const {data:schedules,error:schedulesError} = await db
+      .from("installment_schedule")
+      .select("id,contract_id,installment_number,due_date,amount")
+      .in("contract_id",contractIds)
+      .order("installment_number",{ascending:true});
+
+    if(schedulesError) throw schedulesError;
+
+    installmentScheduleCache = schedules || [];
+  }
+
+  /* اقلام فاکتورها */
+
+  const saleIds = salesCache.map(s => s.id);
+
+  if(!saleIds.length) return;
+
+  const {data:items,error:itemsError} = await db
+    .from("sale_items")
+    .select(`
+      id,sale_id,product_id,variant_id,quantity,
+      unit_price,item_discount,final_line_total
+    `)
+    .in("sale_id",saleIds);
+
+  if(itemsError) throw itemsError;
+
+  itemsCache = items || [];
+
+  const productIds = [...new Set(
+    itemsCache.map(i => i.product_id).filter(Boolean)
+  )];
+
+  const variantIds = [...new Set(
+    itemsCache.map(i => i.variant_id).filter(Boolean)
+  )];
+
+  if(productIds.length){
+    const {data:products,error:productsError} = await db
+      .from("products")
+      .select("id,name")
+      .in("id",productIds);
+
+    if(productsError) throw productsError;
+
+    productsCache = products || [];
+  }
+
+  if(variantIds.length){
+    const {data:variants,error:variantsError} = await db
+      .from("product_variants")
+      .select("id,color,size,variant_code")
+      .in("id",variantIds);
+
+    if(variantsError) throw variantsError;
+
+    variantsCache = variants || [];
+  }
+}
+
+/* فهرست مشتریان */
+
+function renderCustomers(){
+  const query = value("customerSearch").toLowerCase();
+
+  const matches = customersCache.filter(customer => {
+    const searchable = [
+      customer.full_name,
+      customer.phone,
+      customer.rubika_contact,
+      customer.bale_contact,
+      customer.other_app_name,
+      customer.other_app_user_id
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = searchable.includes(query);
+
+    const matchesFilter = activeDashboardFilter
+      ? isCustomerInFilter(customer,activeDashboardFilter)
+      : true;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  customerList.innerHTML = "";
+
+  const filterLabels = {
+    vip:"مشتریان VIP",
+    loyal:"مشتریان وفادار",
+    debt:"مشتریان دارای قسط معوق",
+    birthday:"تولدهای این ماه"
+  };
+
+  el("customerListTitle").textContent =
+    activeDashboardFilter
+      ? filterLabels[activeDashboardFilter]
+      : "مشتریان ثبت‌شده";
+
+  if(!matches.length){
+    customerList.className = "empty";
+
+    customerList.textContent =
+      query
+        ? "مشتری‌ای با این مشخصات پیدا نشد."
+        : activeDashboardFilter
+          ? "در این گروه هنوز مشتری‌ای وجود ندارد."
+          : "هنوز مشتری‌ای ثبت نشده است.";
+
+    return;
+  }
+
+  customerList.className = "";
+
+  matches.forEach((customer,index) => {
+    const stats = getCustomerStats(customer);
+
+    const card = document.createElement("div");
+    card.className = "customer-card";
+
+    const name = document.createElement("div");
+    name.className = "customer-name";
+    name.textContent = (index+1) + ". " + customer.full_name;
+
+    card.appendChild(name);
+
+    const badges = document.createElement("div");
+    badges.className = "badges";
+
+    if(stats.vip){
+      const b = document.createElement("span");
+      b.className = "badge vip";
+      b.textContent = "★ مشتری VIP";
+      badges.appendChild(b);
+    }
+
+    if(stats.loyal){
+      const b = document.createElement("span");
+      b.className = "badge loyal";
+      b.textContent = "مشتری وفادار";
+      badges.appendChild(b);
+    }
+
+    if(stats.debt.overdueContracts.length){
+      const b = document.createElement("span");
+      b.className = "badge debt";
+      b.textContent = "قسط معوق";
+      badges.appendChild(b);
+    }
+
+    if(isBirthdayThisMonth(customer)){
+      const b = document.createElement("span");
+      b.className = "badge birthday";
+      b.textContent = "🎂 تولد این ماه";
+      badges.appendChild(b);
+    }
+
+    if(badges.children.length){
+      card.appendChild(badges);
+    }
+
+    function addDetail(label,val){
+      if(!val) return;
+
+      const d = document.createElement("div");
+      d.className = "detail";
+      d.textContent = label + ": " + val;
+
+      card.appendChild(d);
+    }
+
+    addDetail("شماره تماس",customer.phone);
+    addDetail("تاریخ تولد",formatDate(customer.birth_date));
+    addDetail("مجموع خرید قطعی",money(stats.totalSales));
+
+    const actions = document.createElement("div");
+    actions.className = "customer-actions";
+
+    const detailBtn = document.createElement("button");
+    detailBtn.className = "btn-light";
+    detailBtn.textContent = "جزئیات و سابقه خرید";
+
+    detailBtn.addEventListener("click",() =>
+      toggleCustomerDetails(customer.id)
+    );
+
+    const contactBtn = document.createElement("button");
+    contactBtn.type = "button";
+    contactBtn.className = "btn-gold";
+    contactBtn.textContent = "ذخیره در مخاطبین";
+    if(!customer.phone){
+      contactBtn.disabled = true;
+      contactBtn.title = "شماره تماس ثبت نشده است";
+    }
+    contactBtn.addEventListener("click",() => downloadCustomerVcf(customer));
+
+    const editBtn = document.createElement("button");
+    editBtn.className = "btn-blue";
+    editBtn.textContent = "ویرایش";
+
+    editBtn.addEventListener("click",() =>
+      editCustomer(customer)
+    );
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "btn-red";
+    deleteBtn.textContent = "حذف";
+
+    deleteBtn.addEventListener("click",() =>
+      openDeleteModal(customer)
+    );
+
+    addMessageButtons(card,customer,null);
+
+    actions.append(detailBtn,contactBtn,editBtn,deleteBtn);
+    card.appendChild(actions);
+
+    const panel = document.createElement("div");
+    panel.className = "detail-panel hidden";
+    panel.id = "details-" + customer.id;
+
+    card.appendChild(panel);
+    customerList.appendChild(card);
+  });
+}
+
+/* جزئیات و سابقه خرید */
+
+function getProductName(id){
+  const p = productsCache.find(x => x.id === id);
+  return p ? p.name : "کالای نامشخص";
+}
+
+function getVariant(id){
+  return variantsCache.find(x => x.id === id) || null;
+}
+
+function getSaleItems(saleId){
+  return itemsCache.filter(i => i.sale_id === saleId);
+}
+
+function toggleCustomerDetails(customerId){
+  const panel = el("details-" + customerId);
+
+  if(!panel) return;
+
+  if(!panel.classList.contains("hidden")){
+    panel.classList.add("hidden");
+    return;
+  }
+
+  renderCustomerDetails(customerId,panel);
+  panel.classList.remove("hidden");
+}
+
+function renderCustomerDetails(customerId,panel){
+  const customer = customersCache.find(c => c.id === customerId);
+
+  if(!customer) return;
+
+  const stats = getCustomerStats(customer);
+
+  panel.innerHTML = "";
+
+  const statGrid = document.createElement("div");
+  statGrid.className = "stat-grid";
+
+  const statsData = [
+    ["تعداد فاکتور قطعی",stats.allSales.length],
+    ["مجموع خرید",money(stats.totalSales)],
+    ["خرید ۱۲ ماه اخیر",money(stats.recentTotal)]
+  ];
+
+  statsData.forEach(([label,val]) => {
+    const box = document.createElement("div");
+    box.className = "stat";
+
+    const strong = document.createElement("strong");
+    strong.textContent = val;
+
+    box.append(label,strong);
+    statGrid.appendChild(box);
+  });
+
+  panel.appendChild(statGrid);
+
+  /* اطلاعات تماس */
+
+  const contactTitle = document.createElement("h3");
+  contactTitle.textContent = "اطلاعات تماس";
+  panel.appendChild(contactTitle);
+
+  const contactText = [
+    ["آدرس",customer.address],
+    ["روبیکا",customer.rubika_contact],
+    ["بله",customer.bale_contact],
+    ["برنامه دیگر",customer.other_app_name],
+    ["شناسه برنامه دیگر",customer.other_app_user_id],
+    ["توضیحات",customer.notes]
+  ];
+
+  contactText.forEach(([label,val]) => {
+    if(!val) return;
+
+    const d = document.createElement("div");
+    d.className = "detail";
+    d.textContent = label + ": " + val;
+
+    panel.appendChild(d);
+  });
+
+  /* سابقه فاکتورها */
+
+  const salesTitle = document.createElement("h3");
+  salesTitle.textContent = "سابقه فاکتورهای قطعی";
+
+  panel.appendChild(salesTitle);
+
+  if(!stats.allSales.length){
+    const empty = document.createElement("div");
+    empty.className = "detail";
+    empty.textContent =
+      "هنوز فاکتور قطعی برای این مشتری ثبت نشده است.";
+
+    panel.appendChild(empty);
+  }
+
+  stats.allSales
+    .slice()
+    .sort((a,b) =>
+      (b.sale_date || "").localeCompare(a.sale_date || "")
+    )
+    .forEach(sale => {
+      const box = document.createElement("div");
+      box.className = "invoice";
+
+      const title = document.createElement("strong");
+
+      title.textContent =
+        (sale.sale_number || "فاکتور") +
+        " | " + formatDate(String(sale.sale_date).slice(0,10));
+
+      box.appendChild(title);
+
+      const recorded = document.createElement("div");
+      recorded.className = "detail";
+      recorded.textContent =
+        "زمان ثبت: " + formatGregorianDateTime(sale.created_at) + " (به وقت تهران)";
+      box.appendChild(recorded);
+
+      const total = document.createElement("div");
+      total.textContent = "مبلغ: " + money(sale.total_amount);
+
+      box.appendChild(total);
+
+      const items = getSaleItems(sale.id);
+
+      items.forEach(item => {
+        const productName = getProductName(item.product_id);
+        const variant = getVariant(item.variant_id);
+
+        let variantText = "";
+
+        if(variant){
+          variantText = [
+            variant.color,
+            variant.size,
+            variant.variant_code
+          ].filter(Boolean).join(" / ");
+        }
+
+        const line = document.createElement("div");
+        line.className = "detail";
+
+        const lineAmount =
+          item.final_line_total != null
+            ? Number(item.final_line_total)
+            : Number(item.unit_price || 0) *
+              Number(item.quantity || 0);
+
+        line.textContent =
+          "• " + productName +
+          (variantText ? " (" + variantText + ")" : "") +
+          " | تعداد: " + Number(item.quantity || 0) +
+          " | " + money(lineAmount);
+
+        box.appendChild(line);
+      });
+
+      addMessageButtons(box,customer,sale);
+
+      panel.appendChild(box);
+    });
+
+  /* سایزها و رنگ‌های خریداری‌شده */
+
+  const sizeTitle = document.createElement("h3");
+  sizeTitle.textContent = "سایزها و رنگ‌های خریداری‌شده";
+
+  panel.appendChild(sizeTitle);
+
+  const purchasedVariants = new Map();
+
+  stats.allSales.forEach(sale => {
+    getSaleItems(sale.id).forEach(item => {
+      if(!item.variant_id) return;
+
+      const variant = getVariant(item.variant_id);
+
+      if(!variant) return;
+
+      const key = [
+        getProductName(item.product_id),
+        variant.color || "",
+        variant.size || ""
+      ].join("|");
+
+      if(!purchasedVariants.has(key)){
+        purchasedVariants.set(key,{
+          product:getProductName(item.product_id),
+          color:variant.color || "",
+          size:variant.size || "",
+          quantity:0
+        });
+      }
+
+      purchasedVariants.get(key).quantity +=
+        Number(item.quantity || 0);
+    });
+  });
+
+  if(!purchasedVariants.size){
+    const empty = document.createElement("div");
+    empty.className = "detail";
+    empty.textContent =
+      "اطلاعات تنوع کالا برای خریدهای این مشتری موجود نیست.";
+
+    panel.appendChild(empty);
+
+  }else{
+    purchasedVariants.forEach(item => {
+      const d = document.createElement("div");
+      d.className = "detail";
+
+      d.textContent =
+        item.product +
+        " | رنگ: " + (item.color || "ثبت نشده") +
+        " | سایز: " + (item.size || "ثبت نشده") +
+        " | تعداد خرید: " + item.quantity;
+
+      panel.appendChild(d);
+    });
+  }
+
+  /* یادآوری تولد */
+
+  const birthdayTitle = document.createElement("h3");
+  birthdayTitle.textContent = "یادآوری تولد";
+
+  panel.appendChild(birthdayTitle);
+
+  const birthday = document.createElement("div");
+  birthday.className = "info-box";
+
+  if(customer.birth_date){
+    if(isBirthdayThisMonth(customer)){
+      birthday.textContent =
+        "🎂 تولد این مشتری در ماه جاری است. " +
+        "می‌توانی برای تبریک و بررسی هدیه تولد برنامه‌ریزی کنی.";
+    }else{
+      birthday.textContent =
+        "تاریخ تولد ثبت‌شده: " +
+        formatDate(customer.birth_date);
+    }
+  }else{
+    birthday.textContent =
+      "تاریخ تولد این مشتری ثبت نشده است.";
+  }
+
+  panel.appendChild(birthday);
+
+  /* فقط وضعیت خلاصه بدهی */
+
+  const debtTitle = document.createElement("h3");
+  debtTitle.textContent = "وضعیت پرداخت";
+
+  panel.appendChild(debtTitle);
+
+  const debtInfo = document.createElement("div");
+  debtInfo.className = "info-box";
+
+  debtInfo.textContent =
+    stats.debt.overdueContracts.length
+      ? "⚠️ این مشتری دارای بدهی سررسیدگذشته است. برای مشاهده جزئیات به داشبورد اقساط مراجعه کن."
+      : "این مشتری در حال حاضر بدهی سررسیدگذشته ندارد.";
+
+  panel.appendChild(debtInfo);
+}
+
+/* ویرایش مشتری */
+
+function editCustomer(customer){
+  editingCustomerId = customer.id;
+
+  el("fullName").value = customer.full_name || "";
+  el("phone").value = customer.phone || "";
+  el("birthDate").value = customer.birth_date || "";
+  el("address").value = customer.address || "";
+  el("rubikaContact").value = customer.rubika_contact || "";
+  el("baleContact").value = customer.bale_contact || "";
+  el("otherAppName").value = customer.other_app_name || "";
+  el("otherAppUserId").value = customer.other_app_user_id || "";
+  el("notes").value = customer.notes || "";
+
+  el("formTitle").textContent = "ویرایش اطلاعات مشتری";
+  saveCustomerBtn.textContent = "ذخیره تغییرات";
+
+  customerFormSection.classList.remove("hidden");
+
+  customerFormSection.scrollIntoView({behavior:"smooth"});
+}
+
+/* ثبت و ذخیره مشتری */
+
+customerForm.addEventListener("submit",async event => {
+  event.preventDefault();
+
+  if(!currentUserId){
+    showMessage(
+      el("formMessage"),
+      "حساب کاربری معتبر نیست.",
+      "#c62828"
+    );
+    return;
+  }
+
+  const fullName = value("fullName");
+
+  if(!fullName){
+    showMessage(
+      el("formMessage"),
+      "نام مشتری را وارد کن.",
+      "#c62828"
+    );
+    return;
+  }
+
+  const wasEditing = Boolean(editingCustomerId);
+  const targetId = editingCustomerId;
+
+  const customerData = {
+    full_name:fullName,
+    phone:value("phone") || null,
+    birth_date:value("birthDate") || null,
+    address:value("address") || null,
+    rubika_contact:value("rubikaContact") || null,
+    bale_contact:value("baleContact") || null,
+    other_app_name:value("otherAppName") || null,
+    other_app_user_id:value("otherAppUserId") || null,
+    notes:value("notes") || null
+  };
+
+  saveCustomerBtn.disabled = true;
+  saveCustomerBtn.textContent = "در حال ذخیره...";
+
+  try{
+    if(wasEditing){
+      const {error} = await db
+        .from("customers")
+        .update(customerData)
+        .eq("id",targetId)
+        .eq("user_id",currentUserId);
+
+      if(error) throw error;
+
+    }else{
+      customerData.user_id = currentUserId;
+
+      const {error} = await db
+        .from("customers")
+        .insert(customerData);
+
+      if(error) throw error;
+    }
+
+    closeCustomerForm();
+    if (!wasEditing) mahsoOfferContact(customerData.full_name, customerData.phone);
+
+    await loadCustomers();
+
+    showMessage(
+      customerMessage,
+      wasEditing
+        ? "اطلاعات مشتری با موفقیت ویرایش شد."
+        : "مشتری جدید با موفقیت ثبت شد.",
+      "#388e3c"
+    );
+
+  }catch(error){
+    console.error(error);
+
+    showMessage(
+      el("formMessage"),
+      "خطا در ذخیره اطلاعات: " + error.message,
+      "#c62828"
+    );
+
+  }finally{
+    saveCustomerBtn.disabled = false;
+    saveCustomerBtn.textContent =
+      wasEditing ? "ذخیره تغییرات" : "ذخیره مشتری";
+  }
+});
+
+/* حذف مشتری */
+
+function openDeleteModal(customer){
+  customerToDelete = customer;
+
+  el("confirmText").textContent =
+    "آیا از حذف مشتری «" + customer.full_name +
+    "» مطمئن هستی؟ اگر فاکتور یا قرارداد اقساطی به این مشتری متصل باشد، حذف انجام نمی‌شود.";
+
+  el("confirmModal").classList.remove("hidden");
+}
+
+function closeDeleteModal(){
+  customerToDelete = null;
+  el("confirmModal").classList.add("hidden");
+}
+
+async function deleteCustomer(){
+  if(!customerToDelete) return;
+
+  const customer = customerToDelete;
+  const button = el("confirmDeleteBtn");
+
+  button.disabled = true;
+  button.textContent = "در حال بررسی...";
+
+  try{
+    const {data:sales,error:salesError} = await db
+      .from("sales")
+      .select("id")
+      .eq("customer_id",customer.id)
+      .limit(1);
+
+    if(salesError) throw salesError;
+
+    if(sales && sales.length){
+      throw new Error(
+        "این مشتری سابقه فاکتور دارد؛ برای حفظ سوابق مالی امکان حذف او وجود ندارد."
+      );
+    }
+
+    const {data:contracts,error:contractsError} = await db
+      .from("installment_contracts")
+      .select("id")
+      .eq("customer_id",customer.id)
+      .limit(1);
+
+    if(contractsError) throw contractsError;
+
+    if(contracts && contracts.length){
+      throw new Error(
+        "برای این مشتری قرارداد اقساطی ثبت شده و حذف او مجاز نیست."
+      );
+    }
+
+    const {error} = await db
+      .from("customers")
+      .delete()
+      .eq("id",customer.id)
+      .eq("user_id",currentUserId);
+
+    if(error) throw error;
+
+    closeDeleteModal();
+
+    await loadCustomers();
+
+    showMessage(
+      customerMessage,
+      "مشتری با موفقیت حذف شد.",
+      "#388e3c"
+    );
+
+  }catch(error){
+    console.error(error);
+    el("confirmText").textContent = error.message;
+
+  }finally{
+    button.disabled = false;
+    button.textContent = "حذف مشتری";
+  }
+}
+
+/* رویدادهای داشبورد */
+
+document.querySelectorAll(".dashboard-card").forEach(card => {
+  card.addEventListener("click",() => {
+    const selectedFilter = card.dataset.filter;
+
+    activeDashboardFilter =
+      activeDashboardFilter === selectedFilter
+        ? null
+        : selectedFilter;
+
+    renderDashboard();
+    renderCustomers();
+
+    el("customerListTitle").scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+    });
+  });
+});
+
+/* رویدادهای صفحه */
+
+el("addCustomerBtn").addEventListener("click",openCustomerForm);
+
+el("cancelCustomerBtn").addEventListener("click",closeCustomerForm);
+
+el("customerSearch").addEventListener("input",renderCustomers);
+
+el("confirmDeleteBtn").addEventListener("click",deleteCustomer);
+
+el("cancelDeleteBtn").addEventListener("click",closeDeleteModal);
+
+el("saveCustomerMessageSettings").addEventListener(
+  "click",saveCustomerMessageSettings
+);
+
+loadCustomerMessageSettings();
+
+loadCustomers();
+
+</script>
+
+<script src="js/lib/jalaali.min.js?v=9"></script>
+<script src="js/customers-fix.js?v=4"></script>
+<script src="js/contact-offer.js"></script>
+<script src="js/phone-fix.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

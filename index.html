@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#244B3D">
+  <title>MAHSO ACCOUNTING</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(135deg, #244B3D 0%, #326B50 48%, #244B3D 100%);
+  color: #34372f;
+  font-family: Tahoma, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 390px;
+  background: linear-gradient(145deg, #326B50, #244B3D);
+  border: 1px solid rgba(235, 215, 165, 0.35);
+  border-radius: 22px;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.28), inset 0 1px 2px rgba(255,255,255,0.16);
+}
+
+.logo {
+  color: #F4DEAA;
+  font-size: 32px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 12px rgba(244,222,170,0.25);
+}
+
+.subtitle { color: #E8D5A5; font-size: 11px; margin-bottom: 30px; }
+
+h2 { color: #ffffff; font-size: 19px; margin-bottom: 25px; }
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 15px;
+  background: #F5EEDC;
+  border: 1px solid #E5D9BD;
+  border-radius: 10px;
+  color: #34372f;
+  font-size: 16px;
+  outline: none;
+  text-align: right;
+}
+
+input:focus {
+  border-color: #D8BD7B;
+  box-shadow: 0 0 0 2px rgba(216,189,123,0.2);
+}
+
+#email { direction: ltr; text-align: left; }
+
+.password-wrapper { position: relative; width: 100%; margin-bottom: 15px; }
+
+.password-wrapper input {
+  margin-bottom: 0;
+  padding-left: 52px;
+  direction: ltr;
+  text-align: left;
+}
+
+.toggle-password {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  color: #315746;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.toggle-password:hover { background: rgba(49,87,70,0.08); border-radius: 8px; }
+
+.toggle-password svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button.login-button {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #E8D29A, #D1B36C);
+  color: #244B3D;
+  border: 1px solid #F0DFAF;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+button.login-button:disabled { opacity: 0.65; }
+
+#message { color: #F4DEAA; font-size: 13px; margin-top: 20px; line-height: 1.8; }
+
+.footer { color: #D5C9A8; font-size: 11px; margin-top: 30px; }
+</style>
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+
+  <div class="login-box">
+    <div class="logo">MAHSO</div>
+    <div class="subtitle">BOUTIQUE ACCOUNTING SYSTEM</div>
+
+    <h2>ورود به حسابداری ماه‌سو</h2>
+
+    <form id="login-form">
+      <input type="text" id="email" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="نام کاربری" autocomplete="username" required>
+
+      <div class="password-wrapper">
+        <input type="password" id="password" placeholder="رمز عبور" autocomplete="current-password" required>
+
+        <button type="button" class="toggle-password" id="toggle-password" aria-label="نمایش رمز عبور" aria-pressed="false">
+          <svg id="eye-icon" viewBox="0 0 24 24">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="submit" id="login-button" class="login-button">ورود به برنامه</button>
+    </form>
+
+    <div id="message" aria-live="polite">لطفاً اطلاعات ورود را وارد کنید.</div>
+
+    <div class="footer">MAHSO ACCOUNTING © 2026</div>
+  </div>
+
+  <script src="js/lib/supabase.js?v=9"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/login-alias.js"></script>
+
+  <script>
+    const form = document.getElementById("login-form");
+    const message = document.getElementById("message");
+    const button = document.getElementById("login-button");
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("toggle-password");
+    const eyeIcon = document.getElementById("eye-icon");
+
+    const EYE_OPEN = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+    const EYE_CLOSED = '<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.5 15.5 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4-.8"/>';
+
+    togglePassword.addEventListener("click", function () {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      eyeIcon.innerHTML = isHidden ? EYE_CLOSED : EYE_OPEN;
+      togglePassword.setAttribute("aria-label", isHidden ? "مخفی کردن رمز عبور" : "نمایش رمز عبور");
+      togglePassword.setAttribute("aria-pressed", isHidden ? "true" : "false");
+    });
+
+    function persianError(err) {
+      const text = (err && err.message) ? err.message : "";
+      if (text.includes("Invalid login")) return "نام کاربری یا رمز عبور اشتباه است.";
+      if (text.includes("Email not confirmed")) return "ایمیل شما هنوز تأیید نشده است.";
+      if (text.includes("Failed to fetch") || text.includes("NetworkError")) return "اتصال اینترنت را بررسی کنید.";
+      return text || "خطای نامشخص";
+    }
+
+    // اگر قبلاً وارد شده، مستقیم برو داشبورد
+    (async function checkSession() {
+      try {
+        if (typeof supabaseClient === "undefined") return;
+        const { data } = await supabaseClient.auth.getSession();
+        if (data && data.session) {
+          window.location.href = "dashboard.html";
+        }
+      } catch (e) {}
+    })();
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (typeof supabaseClient === "undefined") {
+        message.textContent = "خطا در بارگذاری برنامه. صفحه را دوباره باز کنید.";
+        return;
+      }
+
+      const typed = document.getElementById("email").value.trim().toLowerCase();
+      const aliases = window.MAHSO_ALIASES || {};
+      const email = typed.includes("@") ? typed : (aliases[typed] || typed + "@mahso.shop");
+      const password = passwordInput.value;
+
+      button.disabled = true;
+      button.textContent = "در حال ورود...";
+      message.textContent = "لطفاً صبر کنید...";
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (error) throw error;
+
+        button.textContent = "ورود انجام شد";
+        message.textContent = "ورود موفق بود. خوش آمدید!";
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.textContent = "خطا در ورود: " + persianError(error);
+        button.disabled = false;
+        button.textContent = "ورود به برنامه";
+      }
+    });
+  </script>
+
+</body>
+</html>

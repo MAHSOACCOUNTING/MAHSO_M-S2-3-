@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="js/jdate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خرید کالا | ماه‌سو</title>
+
+<link rel="stylesheet" href="js/lib/persian-datepicker.min.css?v=9">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#f5f3ed;color:#30352e;font-family:Tahoma,Arial,sans-serif;font-size:13px}
+.container{max-width:1100px;margin:auto}
+.header,.panel,.menu-card{background:#fff;border:1px solid #e5e4dc;border-radius:14px;padding:17px;margin-bottom:14px}
+.header h2{margin:0 0 7px;color:#52664d}
+.header p{margin:0;color:#888;font-size:12px}
+h3{margin:0 0 14px;color:#52664d;font-size:15px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.menu-card{cursor:pointer;text-align:center;padding:25px 10px;transition:.2s}
+.menu-card:hover{border-color:#829779;background:#fafbf8}
+.menu-card strong{display:block;color:#52664d;font-size:15px;margin-bottom:9px}
+.menu-card span{font-size:11px;color:#888}
+button{border:0;border-radius:9px;padding:11px 15px;font-family:inherit;font-size:12px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#637b5c;color:#fff}
+.secondary{background:#e9eee5;color:#40583a}
+.dark{background:#41483e;color:#fff}
+.danger{background:#f8e8e5;color:#a33f35}
+.small{padding:7px 10px;font-size:11px}
+.field{margin-bottom:12px}
+label{display:block;margin-bottom:6px;color:#62685e;font-size:11px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dcded4;border-radius:8px;background:#fff;color:#30352e;font-family:inherit;font-size:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#829779}
+textarea{min-height:65px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+.muted{font-size:11px;color:#888;line-height:1.8}
+.message{display:none;padding:11px;border-radius:9px;margin-bottom:12px;line-height:1.8}
+.message.success{display:block;background:#e7f1e3;color:#42633b}
+.message.error{display:block;background:#f9e8e5;color:#963c34}
+.message.info{display:block;background:#edf0e9;color:#52664d}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:9px 7px;border-bottom:1px solid #eee;text-align:right;font-size:11px;vertical-align:middle}
+th{background:#f2f3ed;color:#52664d;white-space:nowrap}
+
+/* جدول اقلام خرید: اسکرول افقی و عمودی */
+.items-wrap{max-height:65vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #eceee6;border-radius:10px}
+.item-table{min-width:1000px}
+.item-table th{position:sticky;top:0;z-index:2}
+.item-table td{vertical-align:top}
+.item-table .row-number{padding-top:20px;text-align:center}
+.item-table .product-name{min-width:150px}
+.item-table .item-quantity{min-width:70px}
+.item-table .item-cost,.item-table .item-discount{min-width:115px}
+.item-table .item-gross{padding-top:20px;white-space:nowrap}
+.sale-display{min-width:125px;padding-top:6px;font-size:11px;color:#52664d;line-height:1.9}
+.sale-warn{color:#a33f35;font-size:10px;margin-top:3px;line-height:1.7}
+.variant-summary{min-width:150px;margin-top:6px;line-height:1.8}
+.sale-price-note{color:#52664d;font-size:10px;line-height:1.7}
+.money-input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.summary-layout{display:flex;justify-content:flex-start}
+.summary-box{width:100%;max-width:390px;background:#f7f8f3;border:1px solid #e5e8df;border-radius:11px;padding:12px}
+.summary-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e7e8e2;font-size:12px}
+.summary-row:last-child{border:0}
+.summary-total{font-size:15px;color:#526e49;font-weight:bold}
+.status{display:inline-block;padding:5px 8px;border-radius:7px;font-size:10px;background:#edf0e9}
+.draft-status{background:#fff2d9;color:#8c682b}
+.posted-status{background:#e5f1e3;color:#42633b}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:9999;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;border-radius:14px;padding:18px;width:100%;max-width:850px;max-height:90vh;overflow:auto}
+.modal-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-title h3{margin:0}
+.back-button{margin-bottom:12px}
+.payment-card{background:#fdfdfb!important}
+.payment-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+@media(max-width:650px){
+ body{padding:8px}
+ .menu-grid{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+ .header,.panel{padding:12px}
+ .summary-box{max-width:none}
+}
+</style>
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="container">
+
+  <div class="header">
+    <h2>خرید کالا | ماه‌سو</h2>
+    <p>مدیریت فاکتورهای خرید و ورود کالا به انبار</p>
+    <div class="actions">
+      <button class="secondary" id="back-dashboard" type="button">
+      برگشت
+      </button>
+    </div>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <section id="home-view">
+    <div class="menu-grid">
+      <div class="menu-card" id="open-new">
+        <strong>＋ فاکتور جدید</strong>
+        <span>ثبت خرید جدید و افزودن کالا</span>
+      </div>
+      <div class="menu-card" id="open-drafts">
+        <strong>فاکتورهای پیش‌نویس</strong>
+        <span>ویرایش، حذف و تأیید فاکتورها</span>
+      </div>
+      <div class="menu-card" id="open-posted">
+        <strong>فاکتورهای تأییدشده</strong>
+        <span>مشاهده فاکتورهای نهایی</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="form-view" class="hidden">
+
+    <button class="secondary back-button" id="back-home" type="button">بازگشت به صفحه اصلی</button>
+
+    <div class="panel">
+      <h3>اطلاعات فاکتور</h3>
+
+      <div class="grid">
+        <div class="field">
+          <label>شماره فاکتور</label>
+          <input id="purchase-number" readonly placeholder="پس از ذخیره ساخته می‌شود">
+        </div>
+
+        <div class="field">
+          <label>تاریخ فاکتور</label>
+          <input id="purchase-date" readonly placeholder="انتخاب تاریخ شمسی">
+          <input type="hidden" id="purchase-date-gregorian">
+        </div>
+
+        <div class="field">
+          <label>نام تأمین‌کننده</label>
+          <input id="supplier-name" list="supplier-list" placeholder="نام تأمین‌کننده">
+          <datalist id="supplier-list"></datalist>
+        </div>
+
+        <div class="field">
+          <label>شماره تلفن تأمین‌کننده</label>
+          <input id="supplier-phone" type="tel" placeholder="شماره تماس">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>یادداشت تأمین‌کننده</label>
+        <textarea id="supplier-notes" placeholder="یادداشت مربوط به تأمین‌کننده"></textarea>
+      </div>
+
+      <div class="field">
+        <label>توضیحات فاکتور</label>
+        <textarea id="notes" placeholder="توضیحات مربوط به این خرید"></textarea>
+      </div>
+
+      <div class="field">
+        <label>هزینه‌های مشترک فاکتور (تومان)</label>
+        <input type="text" inputmode="numeric" class="money-input" id="shared-expenses" value="0">
+      </div>
+
+      <p class="muted">هزینه مشترک هنگام تأیید فاکتور، متناسب با مبلغ خالص اقلام بین کالاها تقسیم می‌شود.</p>
+    </div>
+
+    <div class="panel">
+      <h3>اقلام خرید</h3>
+
+      <div class="table-wrap items-wrap">
+        <table class="item-table">
+          <thead>
+            <tr>
+                <th>ردیف</th>
+                <th>نام کالا</th>
+                <th>تعداد کل</th>
+                <th>قیمت خرید واحد</th>
+                <th>قیمت فروش</th>
+                <th>تخفیف</th>
+                <th>تنوع‌ها (رنگ و سایز)</th>
+                <th>جمع قبل تخفیف</th>
+                <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="items-container"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" id="add-item" type="button">＋ افزودن ردیف کالا</button>
+      </div>
+
+      <p class="muted">
+        نام کالا، تعداد کل و قیمت خرید را وارد کن. رنگ، سایز و قیمت فروش هر تنوع را از دکمه «مدیریت تنوع‌ها» ثبت کن. جدول را می‌توانی به چپ و راست و بالا و پایین بکشی.
+      </p>
+      <p class="sale-price-note">
+        قیمت فروش باید حتماً از قیمت خرید واحد بیشتر باشد. اگر قیمت فروش از بهای تمام‌شده (با احتساب تخفیف و سهم هزینه مشترک) کمتر باشد، هشدار قرمز می‌بینی. قیمت فروش در مبلغ فاکتور خرید محاسبه نمی‌شود و فقط پس از تأیید نهایی ثبت خواهد شد.
+      </p>
+
+      <div class="summary-layout">
+        <div class="summary-box">
+          <div class="summary-row"><span>جمع مبلغ کالاها</span><strong id="gross-total">۰ تومان</strong></div>
+          <div class="summary-row"><span>جمع تخفیف</span><strong id="discount-total">۰ تومان</strong></div>
+          <div class="summary-row"><span>مبلغ خالص کالاها</span><strong id="net-total">۰ تومان</strong></div>
+          <div class="summary-row"><span>هزینه مشترک</span><strong id="shared-total">۰ تومان</strong></div>
+          <div class="summary-row summary-total"><span>مبلغ نهایی فاکتور</span><strong id="final-total">۰ تومان</strong></div>
+          <div class="summary-row"><span>مجموع پرداخت‌ها</span><strong id="paid-total">۰ تومان</strong></div>
+          <div class="summary-row"><span>مانده بدهی</span><strong id="remaining-total">۰ تومان</strong></div>
+          <div class="summary-row"><span>تعداد کل کالا</span><strong id="quantity-total">۰</strong></div>
+        </div>
+      </div>
+
+      <div class="actions">
+      <button class="primary" id="save-draft" disabled>ذخیره پیش‌نویس</button>
+        <button class="secondary" id="new-purchase">فاکتور جدید</button>
+      </div>
+
+      <p class="muted">
+        ذخیره پیش‌نویس موجودی و قیمت فروش ثبت‌شده کالا را تغییر نمی‌دهد. برای اعمال تغییرات، فاکتور را تأیید نهایی کن. پرداخت اختیاری است؛ اگر پرداختی ثبت نکنی، کل فاکتور بدهی حساب می‌شود.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>پرداخت‌های فاکتور</h3>
+      <div id="payments-container"></div>
+      <button class="secondary" id="add-payment" type="button">＋ افزودن پرداخت</button>
+    </div>
+
+  </section>
+
+  <section id="drafts-view" class="hidden">
+    <button class="secondary back-button" id="back-drafts">بازگشت</button>
+    <div class="panel">
+      <h3>فاکتورهای پیش‌نویس</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>شماره فاکتور</th>
+              <th>تأمین‌کننده</th>
+              <th>تاریخ</th>
+              <th>مبلغ</th>
+              <th>پرداخت‌شده</th>
+              <th>مانده بدهی</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="draft-list"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="posted-view" class="hidden">
+    <button class="secondary back-button" id="back-posted">بازگشت</button>
+    <div class="panel">
+      <h3>فاکتورهای تأییدشده</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>کد فاکتور</th>
+              <th>تأمین‌کننده</th>
+              <th>تاریخ خرید</th>
+              <th>مبلغ نهایی</th>
+              <th>جزئیات</th>
+            </tr>
+          </thead>
+          <tbody id="posted-list"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<datalist id="product-list"></datalist>
+
+<div id="details-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <h3>جزئیات فاکتور خرید</h3>
+      <button class="danger small" id="close-details">بستن</button>
+    </div>
+    <div id="details-content"></div>
+  </div>
+</div>
+
+<div id="delete-modal" class="modal">
+  <div class="modal-box" style="max-width:350px;text-align:center">
+    <h3>حذف پیش‌نویس</h3>
+    <p>آیا از حذف این فاکتور پیش‌نویس مطمئن هستی؟</p>
+    <div class="actions">
+      <button class="danger" id="confirm-delete">بله، حذف شود</button>
+      <button class="secondary" id="cancel-delete">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div id="new-modal" class="modal">
+  <div class="modal-box" style="max-width:350px;text-align:center">
+    <h3>فاکتور جدید</h3>
+    <p>اطلاعاتی که در فرم وارد کرده‌ای و ذخیره نشده، پاک می‌شود. ادامه می‌دهی؟</p>
+    <div class="actions">
+      <button class="danger" id="confirm-new">بله، فرم پاک شود</button>
+      <button class="secondary" id="cancel-new">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div id="post-modal" class="modal">
+  <div class="modal-box" style="max-width:370px;text-align:center">
+    <h3>تأیید نهایی خرید</h3>
+    <p>با تأیید این فاکتور، موجودی انبار، قیمت فروش تنوع‌ها و گردش حساب تغییر خواهد کرد. آیا مطمئن هستی؟</p>
+    <div class="actions">
+      <button class="dark" id="confirm-post">تأیید نهایی</button>
+      <button class="secondary" id="cancel-post">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script src="js/lib/jalali-moment.browser.js?v=9"></script>
+<script src="js/lib/jquery.min.js?v=9"></script>
+<script src="js/lib/persian-date.min.js?v=9"></script>
+<script src="js/lib/persian-datepicker.min.js?v=9"></script>
+<script src="js/nopicker.js"></script>
+
+<script>
+const el = id => document.getElementById(id);
+
+let products = [];
+let variants = [];
+let suppliers = [];
+let accounts = [];
+
+let currentPurchaseId = null;
+let currentPurchaseStatus = null;
+let itemCounter = 0;
+let paymentCounter = 0;
+let busy = false;
+let pendingDeleteId = null;
+let pendingPostId = null;
+
+function money(value) {
+  return Number(value || 0).toLocaleString('fa-IR') + ' تومان';
+}
+
+/* تبدیل ارقام فارسی و عربی به انگلیسی */
+function normalizeDigits(value) {
+  return String(value ?? '')
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
+/* نمایش سه‌رقمی بدون تبدیل به Number برای جلوگیری از خطای دقت */
+function formatMoneyInputValue(value) {
+  if (value === null || value === undefined || value === '') return '';
+
+  const digits = normalizeDigits(value).replace(/[^\d]/g, '');
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/* خواندن عدد واقعی بدون کاما */
+function numberValue(value) {
+  if (value === '' || value === null || value === undefined) return 0;
+
+  const normalized = normalizeDigits(value)
+    .replace(/,/g, '')
+    .replace(/[٬\s]/g, '')
+    .replace(/[^\d.-]/g, '');
+
+  return Number(normalized) || 0;
+}
+
+/* فقط رقم نگه می‌دارد و ارقام فارسی را انگلیسی می‌کند */
+function cleanIntegerInput(input) {
+  const clean = normalizeDigits(input.value).replace(/[^\d]/g, '');
+  if (input.value !== clean) input.value = clean;
+}
+
+/* فرمت زنده مبلغ هنگام تایپ */
+function bindMoneyInput(input) {
+  if (input.dataset.moneyBound === 'true') return;
+  input.dataset.moneyBound = 'true';
+
+  input.addEventListener('input', function() {
+    const oldValue = this.value;
+    const oldPosition = this.selectionStart ?? oldValue.length;
+
+    const digitsBeforeCursor = normalizeDigits(
+      oldValue.slice(0, oldPosition)
+    ).replace(/[^\d]/g, '').length;
+
+    const digits = normalizeDigits(oldValue).replace(/[^\d]/g, '');
+    const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    this.value = formatted;
+
+    let position = 0;
+    let count = 0;
+
+    while (position < formatted.length && count < digitsBeforeCursor) {
+      if (/\d/.test(formatted[position])) count++;
+      position++;
+    }
+
+    this.setSelectionRange(position, position);
+    calculateTotals();
+  });
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#039;'
+  })[char]);
+}
+
+function formatPurchaseNumber(number) {
+  if (!number) return '—';
+  const value = String(number);
+  return value.startsWith('MH-P-')
+    ? value
+    : 'MH-P-' + value.padStart(4, '0');
+}
+
+function today() {
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function showMessage(message, type = 'info') {
+  const box = el('message');
+  box.textContent = message;
+  box.className = 'message ' + type;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function clearMessage() {
+  el('message').className = 'message';
+  el('message').textContent = '';
+}
+
+function setView(view) {
+  ['home-view','form-view','drafts-view','posted-view'].forEach(id => {
+    el(id).classList.add('hidden');
+  });
+  el(view).classList.remove('hidden');
+  clearMessage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* تاریخ */
+
+function toJalaliDate(date) {
+  return moment(date, 'YYYY-MM-DD').locale('fa').format('jYYYY/jMM/jDD');
+}
+
+function setPurchaseDate(date) {
+  el('purchase-date-gregorian').value = date;
+  el('purchase-date').value = toJalaliDate(date);
+}
+
+function initDatePicker() {
+  jQuery('#purchase-date').pDatepicker({
+    format:'YYYY/MM/DD',
+    initialValue:false,
+    autoClose:true,
+    onSelect:function(unix) {
+      const g = new persianDate(unix)
+        .toCalendar('gregorian')
+        .toLocale('en')
+        .format('YYYY-MM-DD');
+      el('purchase-date-gregorian').value = g;
+      el('purchase-date').value = toJalaliDate(g);
+    }
+  });
+}
+function initPaymentDatePicker(input, hiddenInput, dateValue) {
+  const date = String(dateValue || today()).slice(0, 10);
+
+  // مقدار اصلی برای ذخیره در دیتابیس
+  hiddenInput.value = date;
+
+  // نمایش اولیه تاریخ شمسی
+  input.value = toJalaliDate(date);
+
+  const $input = jQuery(input);
+
+  $input.pDatepicker({
+    format: 'YYYY/MM/DD',
+    initialValue: false,
+    autoClose: true,
+
+  onSelect: function(unix) {
+  const gregorian = new persianDate(unix)
+    .toCalendar('gregorian')
+    .toLocale('en')
+    .format('YYYY-MM-DD');
+
+  hiddenInput.value = gregorian;
+  input.value = toJalaliDate(gregorian);
+
+  calculateTotals();
+  }
+  });
+
+  // تنظیم تاریخ انتخاب‌شده قبلی در خود تقویم
+  const picker = $input.data('datepicker');
+
+  if (picker && typeof picker.setDate === 'function') {
+    picker.setDate(new Date(date + 'T12:00:00').getTime());
+  }
+  }
+function formatPurchaseDate(dateString) {
+  if (!dateString) return '—';
+  const date = new Date(dateString + 'T12:00:00');
+  return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{
+    year:'numeric',month:'2-digit',day:'2-digit'
+  }).format(date);
+}
+
+/* اطلاعات پایه */
+
+async function loadBaseData() {
+  const [pr, vr, sr, ar] = await Promise.all([
+    supabaseClient.from('products')
+      .select('id,name,unit')
+      .eq('is_active',true)
+      .order('name'),
+
+    supabaseClient.from('product_variants')
+      .select('id,product_id,variant_code,barcode,color,size,stock_quantity,average_cost,sale_price,is_active')
+      .order('variant_code'),
+
+    supabaseClient.from('suppliers')
+      .select('id,name,phone,notes')
+      .order('name'),
+
+    supabaseClient.from('cash_accounts')
+      .select('id,name,account_type')
+      .eq('is_active',true)
+      .order('name')
+  ]);
+
+  if (pr.error) throw pr.error;
+  if (vr.error) throw vr.error;
+  if (sr.error) throw sr.error;
+  if (ar.error) throw ar.error;
+
+  products = pr.data || [];
+  variants = vr.data || [];
+  suppliers = sr.data || [];
+  accounts = ar.data || [];
+
+  el('product-list').innerHTML = products.map(p =>
+    `<option value="${escapeHtml(p.name)}"></option>`
+  ).join('');
+
+  el('supplier-list').innerHTML = suppliers.map(s =>
+    `<option value="${escapeHtml(s.name)}"></option>`
+  ).join('');
+}
+
+/* تأمین‌کننده */
+
+function normalizeText(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+/* پر شدن خودکار تلفن و یادداشت با انتخاب تأمین‌کننده موجود */
+function fillSupplierFromName() {
+  const name = normalizeText(el('supplier-name').value);
+  if (!name) return;
+
+  const supplier = suppliers.find(s => normalizeText(s.name) === name);
+  if (!supplier) return;
+
+  el('supplier-phone').value = supplier.phone || '';
+  el('supplier-notes').value = supplier.notes || '';
+}
+
+async function resolveSupplier() {
+  const name = el('supplier-name').value.trim();
+  const phone = el('supplier-phone').value.trim();
+  const notes = el('supplier-notes').value.trim();
+
+  if (!name) return null;
+
+  /* فقط با نام تطبیق می‌دهیم تا با شماره متفاوت، تأمین‌کننده تکراری ساخته نشود */
+  const supplier = suppliers.find(s =>
+    normalizeText(s.name) === normalizeText(name)
+  );
+
+  if (supplier) {
+    const newPhone = phone || supplier.phone || null;
+    const newNotes = notes || supplier.notes || null;
+
+    const {error} = await supabaseClient
+      .from('suppliers')
+      .update({
+        phone:newPhone,
+        notes:newNotes
+      })
+      .eq('id',supplier.id);
+
+    if (error) throw error;
+
+    supplier.phone = newPhone;
+    supplier.notes = newNotes;
+    return supplier.id;
+  }
+
+  const {data,error} = await supabaseClient
+    .from('suppliers')
+    .insert({
+      name:name,
+      phone:phone || null,
+      notes:notes || null
+    })
+    .select('id,name,phone,notes')
+    .single();
+
+  if (error) throw error;
+
+  suppliers.push(data);
+  return data.id;
+}
+
+/* ردیف کالا */
+
+function addItem(data = {}) {
+  itemCounter++;
+
+  const tr = document.createElement('tr');
+  tr.dataset.row = itemCounter;
+  tr._variants = Array.isArray(data.allocations)
+    ? data.allocations.map(v => ({...v}))
+    : [];
+
+  tr.innerHTML = `
+    <td class="row-number">${itemCounter}</td>
+    <td>
+      <input class="product-name" list="product-list"
+        placeholder="نام کالا"
+        value="${escapeHtml(data.product_name || '')}">
+    </td>
+    <td>
+      <input class="item-quantity" type="text" inputmode="numeric"
+        value="${data.quantity ?? 1}">
+    </td>
+    <td>
+      <input class="item-cost money-input" type="text" inputmode="numeric"
+        placeholder="تومان" value="${formatMoneyInputValue(data.unit_cost)}">
+    </td>
+    <td>
+      <div class="sale-display"><span class="muted">—</span></div>
+    </td>
+    <td>
+      <input class="item-discount money-input" type="text" inputmode="numeric"
+        placeholder="تومان" value="${formatMoneyInputValue(data.discount_amount ?? 0)}">
+    </td>
+    <td>
+      <button type="button" class="secondary small manage-variants">
+        مدیریت تنوع‌ها
+      </button>
+      <div class="muted variant-summary">هنوز تنوعی تخصیص نیافته</div>
+    </td>
+    <td class="item-gross">۰</td>
+    <td>
+      <button type="button" class="danger small remove-item">×</button>
+    </td>
+  `;
+
+  el('items-container').appendChild(tr);
+
+  tr.querySelectorAll('.money-input').forEach(bindMoneyInput);
+
+  tr.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', () => {
+      if (input.classList.contains('item-quantity')) {
+        cleanIntegerInput(input);
+        updateVariantSummary(tr);
+      }
+      if (input.classList.contains('product-name')) {
+        tr._variants = [];
+        updateVariantSummary(tr);
+      }
+      calculateTotals();
+    });
+  });
+
+  tr.querySelector('.remove-item').addEventListener('click',() => {
+    tr.remove();
+    renumberItems();
+    calculateTotals();
+  });
+
+  tr.querySelector('.manage-variants').addEventListener('click',() => {
+    openVariantModal(tr);
+  });
+
+  updateVariantSummary(tr);
+  calculateTotals();
+}
+function renumberItems() {
+  [...el('items-container').querySelectorAll('tr')].forEach((row,index) => {
+    row.querySelector('.row-number').textContent = index + 1;
+  });
+}
+
+/* پیدا کردن یا ساخت کالا و تنوع */
+
+async function resolveProduct(name) {
+  const normalized = normalizeText(name);
+
+  let product = products.find(p => normalizeText(p.name) === normalized);
+
+  if (product) return product;
+
+  const {data,error} = await supabaseClient
+    .from('products')
+    .insert({name:name.trim(),unit:'عدد'})
+    .select('id,name,unit')
+    .single();
+
+  if (error) throw error;
+
+  products.push(data);
+  return data;
+}
+
+async function resolveVariant(productId,color,size) {
+  const c = normalizeText(color);
+  const s = normalizeText(size);
+
+  let variant = variants.find(v =>
+    v.product_id === productId &&
+    normalizeText(v.color) === c &&
+    normalizeText(v.size) === s
+  );
+
+  if (variant) return variant;
+
+  const {data,error} = await supabaseClient
+    .from('product_variants')
+    .insert({
+      product_id:productId,
+      color:color.trim() || null,
+      size:size.trim() || null
+    })
+    .select('id,product_id,variant_code,barcode,color,size,stock_quantity,average_cost,sale_price,is_active')
+    .single();
+
+  if (error) {
+    const {data:existing,error:readError} = await supabaseClient
+      .from('product_variants')
+      .select('id,product_id,variant_code,barcode,color,size,stock_quantity,average_cost,sale_price,is_active')
+      .eq('product_id',productId)
+      .eq('color',color.trim() || '')
+      .eq('size',size.trim() || '')
+      .maybeSingle();
+
+    if (readError || !existing) throw error;
+    variants.push(existing);
+    return existing;
+  }
+
+  variants.push(data);
+  return data;
+}
+
+async function resolveAllItems() {
+  const rows = [...el('items-container').querySelectorAll('tr')];
+
+  if (!rows.length) throw new Error('حداقل یک ردیف کالا اضافه کن.');
+
+  const result = [];
+  const usedVariants = new Set();
+
+  for (const row of rows) {
+    const name = row.querySelector('.product-name').value.trim();
+    const total = numberValue(row.querySelector('.item-quantity').value);
+    const unitCost = numberValue(row.querySelector('.item-cost').value);
+    const discount = numberValue(row.querySelector('.item-discount').value);
+    const allocations = row._variants || [];
+
+    if (!name) throw new Error('نام تمام کالاها را وارد کن.');
+    if (!Number.isSafeInteger(total) || total <= 0)
+      throw new Error('تعداد خرید کالا «' + name + '» نامعتبر است.');
+    if (!Number.isSafeInteger(unitCost) || unitCost < 0)
+      throw new Error('قیمت خرید کالا «' + name + '» نامعتبر است.');
+    if (!Number.isSafeInteger(discount) || discount < 0 || discount > total * unitCost)
+      throw new Error('تخفیف کالا «' + name + '» نامعتبر است.');
+
+    if (!allocations.length)
+      throw new Error('تنوع‌های کالا «' + name + '» را مشخص کن.');
+
+    const assigned = allocations.reduce(
+      (sum, item) => sum + Number(item.quantity || 0), 0
+    );
+
+    if (assigned !== total)
+      throw new Error('مجموع تعداد تنوع‌های کالا «' + name + '» با تعداد کل خرید برابر نیست.');
+
+    let allocatedDiscount = 0;
+
+    for (let i = 0; i < allocations.length; i++) {
+      const item = allocations[i];
+      const quantity = Number(item.quantity);
+      const salePrice = Number(item.sale_price);
+
+      if (!Number.isSafeInteger(quantity) || quantity <= 0)
+        throw new Error('تعداد یکی از تنوع‌های کالا «' + name + '» نامعتبر است.');
+
+      if (!item.product_id || !item.variant_id)
+        throw new Error('شناسه تنوع کالا «' + name + '» معتبر نیست.');
+
+      if (!Number.isSafeInteger(salePrice) || salePrice <= unitCost)
+        throw new Error('قیمت فروش تنوع‌های کالا «' + name + '» باید بیشتر از قیمت خرید باشد.');
+
+      if (usedVariants.has(item.variant_id))
+        throw new Error('یک تنوع در چند ردیف فاکتور تکرار شده است.');
+
+      usedVariants.add(item.variant_id);
+
+      const itemDiscount = i === allocations.length - 1
+        ? discount - allocatedDiscount
+        : Math.floor(discount * quantity / total);
+
+      allocatedDiscount += itemDiscount;
+
+      result.push({
+        product_id: item.product_id,
+        variant_id: item.variant_id,
+        quantity,
+        unit_cost: unitCost,
+        sale_price: salePrice,
+        line_total: quantity * unitCost,
+        discount_amount: itemDiscount
+      });
+    }
+  }
+
+  return result;
+}
+function accountOptions(selected = '') {
+  return '<option value="">انتخاب حساب</option>' +
+    accounts.map(a =>
+      `<option value="${escapeHtml(a.id)}" ${a.id === selected ? 'selected' : ''}>
+        ${escapeHtml(a.name)} (${escapeHtml(a.account_type)})
+      </option>`
+    ).join('');
+}
+
+function addPayment(data = {}) {
+  paymentCounter++;
+
+  const card = document.createElement('div');
+  card.className = 'panel payment-card';
+
+  card.innerHTML = `
+    <div class="payment-title">
+      <strong>پرداخت شماره ${paymentCounter}</strong>
+      <button type="button" class="danger small remove-payment">حذف پرداخت</button>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label>حساب پرداخت</label>
+        <select class="payment-account">${accountOptions(data.account_id || '')}</select>
+      </div>
+      <div class="field">
+        <label>مبلغ پرداخت (تومان)</label>
+        <input class="payment-amount money-input" type="text" inputmode="numeric"
+          value="${formatMoneyInputValue(data.amount)}">
+      </div>
+           <div class="field">
+        <label>تاریخ پرداخت</label>
+        <input class="payment-date" type="text"
+          readonly placeholder="انتخاب تاریخ شمسی">
+        <input class="payment-date-gregorian" type="hidden">
+      </div> 
+    </div>
+  `;
+
+  el('payments-container').appendChild(card);
+  initPaymentDatePicker(
+    card.querySelector('.payment-date'),
+    card.querySelector('.payment-date-gregorian'),
+    data.payment_date || today()
+  );
+  card.querySelectorAll('.money-input').forEach(bindMoneyInput);
+
+  card.querySelectorAll('input,select').forEach(input => {
+    input.addEventListener('input',calculateTotals);
+    input.addEventListener('change',calculateTotals);
+  });
+
+  card.querySelector('.remove-payment').addEventListener('click',() => {
+    card.remove();
+    calculateTotals();
+  });
+
+  calculateTotals();
+}
+
+function getPaymentValues() {
+  return [...el('payments-container').querySelectorAll('.payment-card')].map(card => ({
+    account_id: card.querySelector('.payment-account').value,
+    amount: numberValue(card.querySelector('.payment-amount').value),
+    payment_date: card.querySelector('.payment-date-gregorian').value
+  }));
+  }
+
+/* نمایش قیمت فروش در جدول و هشدار زیر بهای تمام‌شده */
+
+function renderSaleCell(row, netTotal, shared) {
+  const box = row.querySelector('.sale-display');
+  if (!box) return;
+
+  const allocations = row._variants || [];
+
+  if (!allocations.length) {
+    box.innerHTML = '<span class="muted">—</span>';
+    return;
+  }
+
+  const prices = allocations.map(v => Number(v.sale_price) || 0);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+
+  let html = min === max
+    ? money(min)
+    : money(min) + '<br>تا ' + money(max);
+
+  const q = numberValue(row.querySelector('.item-quantity').value);
+  const cost = numberValue(row.querySelector('.item-cost').value);
+  const d = numberValue(row.querySelector('.item-discount').value);
+  const lineNet = q * cost - d;
+
+  if (q > 0 && lineNet > 0) {
+    const effective = lineNet * (1 + (netTotal > 0 ? shared / netTotal : 0)) / q;
+    if (min < effective) {
+      html += '<div class="sale-warn">⚠ کمتر از بهای تمام‌شده (حدود ' +
+        money(Math.round(effective)) + ')</div>';
+    }
+  }
+
+  box.innerHTML = html;
+}
+
+/* محاسبات */
+
+function calculateTotals() {
+  let gross = 0;
+  let discount = 0;
+  let net = 0;
+  let quantity = 0;
+
+  const rows = [...el('items-container').querySelectorAll('tr')];
+
+  rows.forEach(row => {
+    const q = numberValue(row.querySelector('.item-quantity').value);
+    const cost = numberValue(row.querySelector('.item-cost').value);
+    const d = numberValue(row.querySelector('.item-discount').value);
+
+    const line = q * cost;
+    gross += line;
+    discount += d;
+    net += line - d;
+    quantity += q;
+
+    row.querySelector('.item-gross').textContent =
+      line.toLocaleString('fa-IR');
+  });
+
+  const shared = numberValue(el('shared-expenses').value);
+
+  rows.forEach(row => renderSaleCell(row, net, shared));
+
+  let paid = 0;
+  el('payments-container').querySelectorAll('.payment-card').forEach(card => {
+    paid += numberValue(card.querySelector('.payment-amount').value);
+  });
+
+  const finalTotal = net + shared;
+
+  el('gross-total').textContent = money(gross);
+  el('discount-total').textContent = money(discount);
+  el('net-total').textContent = money(net);
+  el('shared-total').textContent = money(shared);
+  el('final-total').textContent = money(finalTotal);
+  el('paid-total').textContent = money(paid);
+  el('remaining-total').textContent = money(finalTotal - paid);
+  el('quantity-total').textContent = quantity.toLocaleString('fa-IR');
+  updateSaveDraftButton();
+}
+function updateSaveDraftButton() {
+  const button = el('save-draft');
+  if (!button) return;
+
+  const cards = [
+    ...el('payments-container').querySelectorAll('.payment-card')
+  ];
+
+  /* پرداخت اختیاری است؛ ولی اگر کارت پرداختی اضافه شده باید کامل باشد */
+  let valid = true;
+  let paid = 0;
+
+  for (const card of cards) {
+    const account = card.querySelector('.payment-account').value;
+    const amount = numberValue(
+      card.querySelector('.payment-amount').value
+    );
+    const date = card.querySelector('.payment-date-gregorian').value;
+
+    if (!account || !Number.isSafeInteger(amount) || amount <= 0 || !date) {
+      valid = false;
+      break;
+    }
+
+    paid += amount;
+
+    if (!Number.isSafeInteger(paid)) {
+      valid = false;
+      break;
+    }
+  }
+
+  let total = 0;
+
+  el('items-container').querySelectorAll('tr').forEach(row => {
+    const quantity = numberValue(
+      row.querySelector('.item-quantity').value
+    );
+    const cost = numberValue(
+      row.querySelector('.item-cost').value
+    );
+    const discount = numberValue(
+      row.querySelector('.item-discount').value
+    );
+
+    const allocations = Array.isArray(row._variants) ? row._variants : [];
+    const assigned = allocations.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    if (allocations.length === 0 || assigned !== quantity) valid = false;
+    total += quantity * cost - discount;
+  });
+
+  total += numberValue(el('shared-expenses').value);
+
+  if (!Number.isSafeInteger(total) || total <= 0 || paid > total) {
+    valid = false;
+  }
+
+  button.disabled = busy || !valid;
+  }
+function validateValues(items,payments) {
+  for (const item of items) {
+    if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0)
+      throw new Error('تعداد کالا باید عدد صحیح و بیشتر از صفر باشد.');
+
+    if (!Number.isSafeInteger(item.unit_cost) || item.unit_cost < 0)
+      throw new Error('قیمت خرید نامعتبر است.');
+
+    if (!Number.isSafeInteger(item.sale_price) ||
+        item.sale_price <= item.unit_cost)
+      throw new Error('قیمت فروش هر کالا باید بیشتر از قیمت خرید آن باشد.');
+
+    if (!Number.isSafeInteger(item.line_total))
+      throw new Error('مبلغ یکی از اقلام بیش از محدوده مجاز است.');
+
+    if (!Number.isSafeInteger(item.discount_amount) ||
+        item.discount_amount < 0 ||
+        item.discount_amount > item.line_total)
+      throw new Error('تخفیف یکی از اقلام نامعتبر است.');
+  }
+
+  for (const payment of payments || []) {
+    if (!payment.account_id)
+      throw new Error('برای هر پرداخت، حساب را انتخاب کن.');
+
+    if (!Number.isSafeInteger(payment.amount) || payment.amount <= 0)
+      throw new Error('مبلغ پرداخت باید عدد صحیح و بیشتر از صفر باشد.');
+
+    if (!payment.payment_date)
+      throw new Error('تاریخ پرداخت را وارد کن.');
+  }
+
+  const shared = numberValue(el('shared-expenses').value);
+
+  if (!Number.isSafeInteger(shared) || shared < 0)
+    throw new Error('هزینه مشترک نامعتبر است.');
+
+  const total = items.reduce((sum,item) =>
+    sum + item.line_total - item.discount_amount,0
+  ) + shared;
+
+  const paid = (payments || []).reduce((sum,p) => sum + p.amount,0);
+
+  if (paid > total)
+    throw new Error('مجموع پرداخت‌ها از مبلغ فاکتور بیشتر است.');
+
+  return shared;
+}
+
+/* فرم */
+
+function hasFormData() {
+  if (el('supplier-name').value.trim() ||
+      el('notes').value.trim() ||
+      numberValue(el('shared-expenses').value) > 0) return true;
+
+  if (el('payments-container').children.length) return true;
+
+  return [...el('items-container').querySelectorAll('tr')].some(row =>
+    row.querySelector('.product-name').value.trim() ||
+    numberValue(row.querySelector('.item-cost').value) > 0 ||
+    (row._variants || []).length > 0
+  );
+}
+
+function clearForm() {
+  currentPurchaseId = null;
+  currentPurchaseStatus = 'draft';
+  itemCounter = 0;
+  paymentCounter = 0;
+
+  el('purchase-number').value = '';
+  setPurchaseDate(today());
+
+  el('supplier-name').value = '';
+  el('supplier-phone').value = '';
+  el('supplier-notes').value = '';
+  el('notes').value = '';
+  el('shared-expenses').value = '0';
+
+  el('items-container').innerHTML = '';
+  el('payments-container').innerHTML = '';
+
+  addItem();
+  calculateTotals();
+}
+
+function setBusy(value) {
+  busy = value;
+
+  [
+    'save-draft','new-purchase','add-item','add-payment',
+    'back-home','confirm-delete','confirm-post','confirm-new'
+  ].forEach(id => {
+    if (el(id)) el(id).disabled = value;
+  });
+  updateSaveDraftButton();
+}
+
+/* ذخیره پیش‌نویس */
+
+async function saveDraft() {
+  if (busy) return;
+
+  try {
+    clearMessage();
+    setBusy(true);
+
+    const items = await resolveAllItems();
+    const payments = getPaymentValues();
+    const shared = validateValues(items,payments);
+    const supplierId = await resolveSupplier();
+
+    const payload = {
+      p_purchase_id:currentPurchaseId,
+      p_supplier_id:supplierId,
+      p_purchase_date:el('purchase-date-gregorian').value || today(),
+      p_notes:el('notes').value.trim() || null,
+      p_shared_expenses:shared,
+      p_items:items,
+      p_payments:payments
+    };
+
+    const {data,error} = await supabaseClient.rpc('save_purchase_draft',payload);
+
+    if (error) throw error;
+
+    currentPurchaseId = data;
+
+    await loadBaseData();
+    await loadPurchase(currentPurchaseId,true,true);
+
+    showMessage('پیش‌نویس با موفقیت ذخیره شد.','success');
+
+  } catch(error) {
+    console.error(error);
+    showMessage('خطا در ذخیره پیش‌نویس: ' + error.message,'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
+/* فهرست فاکتورها */
+
+async function getPurchases(status) {
+  const {data,error} = await supabaseClient
+    .from('purchases')
+    .select('id,purchase_number,supplier_id,purchase_date,total_amount,paid_amount,status')
+    .eq('status',status)
+    .order('created_at',{ascending:false})
+    .limit(100);
+
+  if (error) throw error;
+  return data || [];
+}
+
+function supplierName(id) {
+  const s = suppliers.find(x => x.id === id);
+  return s ? s.name : 'بدون تأمین‌کننده';
+}
+
+function accountName(id) {
+  const a = accounts.find(x => x.id === id);
+  return a ? a.name : 'نامشخص';
+}
+
+/* فهرست پیش‌نویس‌ها */
+
+
+async function loadDraftList() {
+  const tbody = el('draft-list');
+  tbody.innerHTML = '<tr><td colspan="7">در حال دریافت اطلاعات...</td></tr>';
+
+  const data = await getPurchases('draft');
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7">پیش‌نویسی ثبت نشده است.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td>${escapeHtml(formatPurchaseNumber(p.purchase_number))}</td>
+      <td>${escapeHtml(supplierName(p.supplier_id))}</td>
+      <td>${escapeHtml(formatPurchaseDate(p.purchase_date))}</td>
+      <td>${money(p.total_amount)}</td>
+      <td>${money(p.paid_amount)}</td>
+      <td>${money(Number(p.total_amount || 0) - Number(p.paid_amount || 0))}</td>
+      <td>
+        <button class="secondary small show-draft-details"
+          data-id="${escapeHtml(p.id)}">جزئیات</button>
+
+        <button class="secondary small edit-draft"
+          data-id="${escapeHtml(p.id)}">ویرایش</button>
+
+        <button class="danger small delete-draft"
+          data-id="${escapeHtml(p.id)}">حذف</button>
+
+        <button class="dark small post-draft"
+          data-id="${escapeHtml(p.id)}">تأیید نهایی</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // مشاهده جزئیات پیش‌نویس
+  tbody.querySelectorAll('.show-draft-details').forEach(button => {
+    button.addEventListener('click', () => {
+      showPurchaseDetails(button.dataset.id);
+    });
+  });
+
+  // ویرایش پیش‌نویس
+  tbody.querySelectorAll('.edit-draft').forEach(button => {
+    button.addEventListener('click', async () => {
+      await loadPurchase(button.dataset.id);
+      if (currentPurchaseId) setView('form-view');
+    });
+  });
+
+  // حذف پیش‌نویس
+  tbody.querySelectorAll('.delete-draft').forEach(button => {
+    button.addEventListener('click', () => {
+      pendingDeleteId = button.dataset.id;
+      el('delete-modal').style.display = 'flex';
+    });
+  });
+
+  // تأیید نهایی
+  tbody.querySelectorAll('.post-draft').forEach(button => {
+    button.addEventListener('click', () => {
+      pendingPostId = button.dataset.id;
+      el('post-modal').style.display = 'flex';
+    });
+  });
+}
+
+
+
+async function loadPostedList() {
+  const tbody = el('posted-list');
+  tbody.innerHTML = '<tr><td colspan="5">در حال دریافت اطلاعات...</td></tr>';
+
+  const data = await getPurchases('posted');
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="5">فاکتور تأییدشده‌ای ثبت نشده است.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td>${escapeHtml(formatPurchaseNumber(p.purchase_number))}</td>
+      <td>${escapeHtml(supplierName(p.supplier_id))}</td>
+      <td>${escapeHtml(formatPurchaseDate(p.purchase_date))}</td>
+      <td>${money(p.total_amount)}</td>
+      <td>
+        <button class="secondary small show-details" data-id="${escapeHtml(p.id)}">جزئیات</button>
+      </td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('.show-details').forEach(button => {
+    button.addEventListener('click',() => showPurchaseDetails(button.dataset.id));
+  });
+}
+
+/* بارگذاری فاکتور برای ویرایش */
+
+async function loadPurchase(id,keepMessage = false,force = false) {
+  if (busy && !force) return;
+
+  try {
+    setBusy(true);
+    if (!keepMessage) clearMessage();
+
+    const [purchaseResult,itemResult,paymentResult] = await Promise.all([
+      supabaseClient.from('purchases').select('*').eq('id',id).single(),
+      supabaseClient.from('purchase_items').select('*').eq('purchase_id',id),
+      supabaseClient.from('purchase_payments').select('*').eq('purchase_id',id)
+    ]);
+
+    if (purchaseResult.error) throw purchaseResult.error;
+    if (itemResult.error) throw itemResult.error;
+    if (paymentResult.error) throw paymentResult.error;
+
+    const p = purchaseResult.data;
+
+    if (p.status !== 'draft')
+      throw new Error('فقط پیش‌نویس‌ها از این بخش قابل ویرایش هستند.');
+
+    currentPurchaseId = p.id;
+    currentPurchaseStatus = p.status;
+
+    el('purchase-number').value = formatPurchaseNumber(p.purchase_number);
+    setPurchaseDate(p.purchase_date);
+
+    el('supplier-name').value = '';
+    el('supplier-phone').value = '';
+    el('supplier-notes').value = '';
+
+    if (p.supplier_id) {
+      const s = suppliers.find(x => x.id === p.supplier_id);
+      if (s) {
+        el('supplier-name').value = s.name || '';
+        el('supplier-phone').value = s.phone || '';
+        el('supplier-notes').value = s.notes || '';
+      }
+    }
+
+    el('notes').value = p.notes || '';
+    el('shared-expenses').value = formatMoneyInputValue(p.shared_expenses || 0);
+
+    const productIds = [...new Set((itemResult.data || []).map(x => x.product_id))];
+    const variantIds = [...new Set((itemResult.data || []).map(x => x.variant_id))];
+
+    let productMap = new Map();
+    let variantMap = new Map();
+
+    if (productIds.length) {
+      const r = await supabaseClient.from('products')
+        .select('id,name').in('id',productIds);
+      if (r.error) throw r.error;
+      productMap = new Map((r.data || []).map(x => [x.id,x]));
+    }
+
+    if (variantIds.length) {
+      const r = await supabaseClient.from('product_variants')
+        .select('id,product_id,color,size,barcode,variant_code,sale_price')
+        .in('id',variantIds);
+      if (r.error) throw r.error;
+      variantMap = new Map((r.data || []).map(x => [x.id,x]));
+    }
+
+    el('items-container').innerHTML = '';
+    el('payments-container').innerHTML = '';
+    itemCounter = 0;
+    paymentCounter = 0;
+
+    /* گروه‌بندی بر اساس کالا + قیمت خرید؛ پس یک کالا با دو قیمت خرید دو ردیف جدا می‌شود */
+    const groupedItems = new Map();
+
+    for (const item of itemResult.data || []) {
+      const product = productMap.get(item.product_id);
+      const variant = variantMap.get(item.variant_id);
+
+      if (!product || !variant)
+        throw new Error('اطلاعات کالا یا تنوع یکی از ردیف‌های پیش‌نویس پیدا نشد.');
+
+      const key = item.product_id + '|' + Number(item.unit_cost);
+      let group = groupedItems.get(key);
+
+      if (!group) {
+        group = {
+          product_name: product.name,
+          quantity: 0,
+          unit_cost: Number(item.unit_cost),
+          discount_amount: 0,
+          allocations: []
+        };
+        groupedItems.set(key, group);
+      }
+
+      group.quantity += Number(item.quantity);
+      group.discount_amount += Number(item.discount_amount || 0);
+
+      group.allocations.push({
+        product_id: item.product_id,
+        variant_id: item.variant_id,
+        color: variant.color || '',
+        barcode: variant.barcode || '',
+        size: variant.size || '',
+        variant_code: variant.variant_code || '',
+        sale_price: Number(item.sale_price),
+        quantity: Number(item.quantity)
+      });
+    }
+
+    for (const group of groupedItems.values()) {
+      addItem(group);
+    }
+
+    for (const payment of paymentResult.data || []) addPayment(payment);
+
+    if (!itemResult.data?.length) addItem();
+
+    calculateTotals();
+
+    if (!keepMessage) showMessage('پیش‌نویس برای ویرایش بارگذاری شد.','info');
+
+  } catch(error) {
+    console.error(error);
+    showMessage('خطا در دریافت فاکتور: ' + error.message,'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
+/* جزئیات فاکتور */
+
+async function showPurchaseDetails(id) {
+  try {
+    const [purchaseResult,itemResult,paymentResult] = await Promise.all([
+      supabaseClient.from('purchases').select('*').eq('id',id).single(),
+      supabaseClient.from('purchase_items').select('*').eq('purchase_id',id),
+      supabaseClient.from('purchase_payments').select('*').eq('purchase_id',id)
+    ]);
+
+    if (purchaseResult.error) throw purchaseResult.error;
+    if (itemResult.error) throw itemResult.error;
+    if (paymentResult.error) throw paymentResult.error;
+
+    const p = purchaseResult.data;
+
+    const productIds = [...new Set((itemResult.data || []).map(x => x.product_id))];
+    const variantIds = [...new Set((itemResult.data || []).map(x => x.variant_id))];
+
+    let productMap = new Map();
+    let variantMap = new Map();
+
+    if (productIds.length) {
+      const r = await supabaseClient.from('products')
+        .select('id,name').in('id',productIds);
+      if (r.error) throw r.error;
+      productMap = new Map((r.data || []).map(x => [x.id,x]));
+    }
+
+    if (variantIds.length) {
+      const r = await supabaseClient.from('product_variants')
+        .select('id,color,size,barcode,variant_code')
+        .in('id',variantIds);
+      if (r.error) throw r.error;
+      variantMap = new Map((r.data || []).map(x => [x.id,x]));
+    }
+
+    const itemRows = (itemResult.data || []).map((item,index) => {
+      const product = productMap.get(item.product_id);
+      const variant = variantMap.get(item.variant_id);
+
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${escapeHtml(product?.name || 'نامشخص')}</td>
+          <td>${escapeHtml(variant?.color || '—')}</td>
+          <td>${escapeHtml(variant?.size || '—')}</td>
+          <td>${Number(item.quantity).toLocaleString('fa-IR')}</td>
+          <td>${money(item.unit_cost)}</td>
+          <td>${money(item.sale_price)}</td>
+          <td>${money(item.discount_amount)}</td>
+          <td>${escapeHtml(variant?.barcode || '—')}</td>
+          <td>${money(item.line_total)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const paymentRows = (paymentResult.data || []).map((payment,index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHtml(accountName(payment.account_id))}</td>
+        <td>${money(payment.amount)}</td>
+        <td>${escapeHtml(formatPurchaseDate(payment.payment_date))}</td>
+      </tr>
+    `).join('');
+
+    el('details-content').innerHTML = `
+      <p><strong>شماره فاکتور:</strong> ${escapeHtml(formatPurchaseNumber(p.purchase_number))}</p>
+      <p><strong>تأمین‌کننده:</strong> ${escapeHtml(supplierName(p.supplier_id))}</p>
+      <p><strong>تاریخ خرید:</strong> ${escapeHtml(formatPurchaseDate(p.purchase_date))}</p>
+      <p><strong>توضیحات:</strong> ${escapeHtml(p.notes || '—')}</p>
+
+      <h3>اقلام خرید</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th><th>کالا</th><th>رنگ</th><th>سایز</th>
+              <th>تعداد</th><th>قیمت خرید</th><th>قیمت فروش</th>
+              <th>تخفیف</th><th>بارکد</th><th>جمع</th>
+            </tr>
+          </thead>
+          <tbody>${itemRows || '<tr><td colspan="10">بدون قلم</td></tr>'}</tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:20px">پرداخت‌ها</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ردیف</th><th>حساب</th><th>مبلغ</th><th>تاریخ</th></tr></thead>
+          <tbody>${paymentRows || '<tr><td colspan="4">پرداختی ثبت نشده</td></tr>'}</tbody>
+        </table>
+      </div>
+
+      <div class="summary-box" style="margin-top:18px">
+        <div class="summary-row"><span>هزینه مشترک</span><strong>${money(p.shared_expenses)}</strong></div>
+        <div class="summary-row summary-total"><span>مبلغ نهایی</span><strong>${money(p.total_amount)}</strong></div>
+        <div class="summary-row"><span>پرداخت‌شده</span><strong>${money(p.paid_amount)}</strong></div>
+        <div class="summary-row"><span>مانده</span><strong>${money(Number(p.total_amount)-Number(p.paid_amount))}</strong></div>
+      </div>
+    `;
+
+    el('details-modal').style.display = 'flex';
+
+  } catch(error) {
+    console.error(error);
+    showMessage('خطا در دریافت جزئیات: ' + error.message,'error');
+  }
+}
+
+/* حذف پیش‌نویس */
+
+async function confirmDeleteDraft() {
+  if (!pendingDeleteId || busy) return;
+
+  const id = pendingDeleteId;
+  pendingDeleteId = null;
+  el('delete-modal').style.display = 'none';
+
+  try {
+    setBusy(true);
+
+    const {error} = await supabaseClient
+      .from('purchases')
+      .delete()
+      .eq('id',id)
+      .eq('status','draft');
+
+    if (error) throw error;
+
+    if (currentPurchaseId === id) clearForm();
+
+    await loadDraftList();
+    showMessage('پیش‌نویس حذف شد.','success');
+
+  } catch(error) {
+    console.error(error);
+    showMessage('خطا در حذف پیش‌نویس: ' + error.message,'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
+/* تأیید نهایی */
+
+async function confirmPostPurchase() {
+  if (!pendingPostId || busy) return;
+
+  const id = pendingPostId;
+  pendingPostId = null;
+  el('post-modal').style.display = 'none';
+
+  try {
+    setBusy(true);
+
+    const {error} = await supabaseClient.rpc('post_purchase',{
+      p_purchase_id:id
+    });
+
+    if (error) throw error;
+
+    await loadBaseData();
+    await loadDraftList();
+    await loadPostedList();
+
+    setView('posted-view');
+    showMessage('خرید با موفقیت نهایی شد و موجودی، قیمت فروش و حساب‌ها ثبت شدند.','success');
+
+  } catch(error) {
+    console.error(error);
+    showMessage('خطا در تأیید خرید: ' + error.message,'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
+let activeVariantRow = null;
+
+function updateVariantSummary(row) {
+  const box = row.querySelector('.variant-summary');
+  if (!box) return;
+
+  const allocations = row._variants || [];
+  const assigned = allocations.reduce(
+    (sum,v) => sum + Number(v.quantity || 0), 0
+  );
+  const total = numberValue(row.querySelector('.item-quantity').value);
+
+  const color = assigned === total ? '#42633b' : '#963c34';
+
+  const list = allocations.map(v =>
+    `<div>${escapeHtml(v.color || '—')} / ${escapeHtml(v.size || '—')} × ${Number(v.quantity || 0).toLocaleString('fa-IR')}</div>`
+  ).join('');
+
+  box.innerHTML =
+    `<div style="color:${color}">تخصیص: ${assigned.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}</div>` +
+    list;
+}
+
+function ensureVariantModal() {
+  let modal = el('variant-modal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'variant-modal';
+  modal.className = 'modal';
+
+  modal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-title">
+        <h3 id="variant-modal-title">مدیریت تنوع‌ها</h3>
+        <button type="button" class="danger small" id="close-variant-modal">بستن</button>
+      </div>
+
+      <p class="muted" id="variant-modal-info"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>انتخاب</th>
+              <th>رنگ</th>
+              <th>سایز</th>
+              <th>موجودی فعلی</th>
+              <th>وضعیت</th>
+              <th>قیمت فروش</th>
+              <th>تعداد خرید</th>
+            </tr>
+          </thead>
+          <tbody id="variant-modal-list"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h4>افزودن تنوع جدید</h4>
+        <div class="grid">
+          <div>
+            <label>رنگ</label>
+            <input id="new-variant-color" placeholder="مثلاً مشکی">
+          </div>
+          <div>
+            <label>سایز</label>
+            <input id="new-variant-size" placeholder="مثلاً XL">
+          </div>
+          <div>
+            <label>قیمت فروش (تومان)</label>
+            <input id="new-variant-price" class="money-input" inputmode="numeric" placeholder="قیمت فروش">
+          </div>
+          <div>
+            <label>تعداد خرید</label>
+            <input id="new-variant-quantity" type="text" inputmode="numeric" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <span>مجموع تعداد تخصیص‌یافته</span>
+        <strong id="variant-assigned-total">۰</strong>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="save-variant-allocation">ثبت تخصیص‌ها</button>
+        <button type="button" class="secondary" id="cancel-variant-allocation">انصراف</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  bindMoneyInput(el('new-variant-price'));
+  bindVariantModalInputs();
+
+  el('close-variant-modal').addEventListener('click', closeVariantModal);
+  el('cancel-variant-allocation').addEventListener('click', closeVariantModal);
+  el('save-variant-allocation').addEventListener('click', saveVariantAllocation);
+
+  return modal;
+}
+
+function closeVariantModal() {
+  const modal = el('variant-modal');
+  if (modal) modal.style.display = 'none';
+  activeVariantRow = null;
+}
+
+function openVariantModal(row) {
+  const name = row.querySelector('.product-name').value.trim();
+  if (!name) {
+    showMessage('ابتدا نام کالا را وارد کن.','error');
+    return;
+  }
+
+  activeVariantRow = row;
+  ensureVariantModal();
+
+  const product = products.find(
+    p => normalizeText(p.name) === normalizeText(name)
+  );
+
+  const productVariants = product
+    ? variants.filter(v => v.product_id === product.id)
+    : [];
+
+  const selected = new Map(
+    (row._variants || []).map(v => [v.variant_id,v])
+  );
+
+  el('variant-modal-title').textContent = `تنوع‌های ${name}`;
+  el('variant-modal-info').textContent =
+    `تعداد کل خرید: ${numberValue(row.querySelector('.item-quantity').value).toLocaleString('fa-IR')}`;
+
+  el('variant-modal-list').innerHTML = productVariants.map(v => {
+    const saved = selected.get(v.id);
+    return `
+      <tr data-variant-id="${escapeHtml(v.id)}">
+        <td><input class="variant-picked" type="checkbox" ${saved ? 'checked' : ''}></td>
+        <td>${escapeHtml(v.color || '—')}</td>
+        <td>${escapeHtml(v.size || '—')}</td>
+        <td>${Number(v.stock_quantity || 0).toLocaleString('fa-IR')}</td>
+        <td>${v.is_active ? "فعال" : "غیرفعال – قابل خرید مجدد"}</td>
+        <td>
+          <input class="variant-sale-price money-input" inputmode="numeric"
+            value="${formatMoneyInputValue(saved?.sale_price ?? v.sale_price)}">
+        </td>
+        <td>
+          <input class="variant-quantity" type="text" inputmode="numeric"
+            value="${saved?.quantity || 0}">
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="7">برای این کالا هنوز تنوعی ثبت نشده است.</td></tr>';
+
+  el('variant-modal-list').querySelectorAll('.money-input').forEach(bindMoneyInput);
+
+  el('new-variant-color').value = '';
+  el('new-variant-size').value = '';
+  el('new-variant-price').value = '';
+  el('new-variant-quantity').value = '0';
+
+  const newRows = (row._variants || []).filter(v => v.is_new);
+  if (newRows.length) {
+    const v = newRows[0];
+    el('new-variant-color').value = v.color || '';
+    el('new-variant-size').value = v.size || '';
+    el('new-variant-price').value = formatMoneyInputValue(v.sale_price);
+    el('new-variant-quantity').value = v.quantity || 0;
+  }
+
+  el('variant-modal').style.display = 'flex';
+  updateVariantModalTotal();
+}
+
+function updateVariantModalTotal() {
+  let total = 0;
+  el('variant-modal-list').querySelectorAll('tr[data-variant-id]').forEach(row => {
+    if (row.querySelector('.variant-picked').checked) {
+      total += numberValue(row.querySelector('.variant-quantity').value);
+    }
+  });
+
+  total += numberValue(el('new-variant-quantity').value);
+  el('variant-assigned-total').textContent = total.toLocaleString('fa-IR');
+}
+
+function bindVariantModalInputs() {
+  const modal = el('variant-modal');
+  if (!modal || modal.dataset.inputsBound === '1') return;
+  modal.dataset.inputsBound = '1';
+
+  modal.addEventListener('input', event => {
+    const target = event.target;
+
+    if (target.matches('.variant-quantity,#new-variant-quantity')) {
+      cleanIntegerInput(target);
+
+      /* با وارد کردن تعداد، تیک انتخاب خودکار زده می‌شود */
+      if (target.classList.contains('variant-quantity')) {
+        const picked = target.closest('tr').querySelector('.variant-picked');
+        if (picked) picked.checked = numberValue(target.value) > 0;
+      }
+
+      updateVariantModalTotal();
+    }
+  });
+
+  modal.addEventListener('change', event => {
+    if (event.target.matches('.variant-picked'))
+      updateVariantModalTotal();
+  });
+}
+
+async function saveVariantAllocation() {
+  const row = activeVariantRow;
+  if (!row) return;
+
+  try {
+    const name = row.querySelector('.product-name').value.trim();
+    const total = numberValue(row.querySelector('.item-quantity').value);
+    const unitCost = numberValue(row.querySelector('.item-cost').value);
+
+    if (!name) throw new Error('نام کالا وارد نشده است.');
+    if (!Number.isSafeInteger(total) || total <= 0)
+      throw new Error('تعداد کل خرید نامعتبر است.');
+    if (!Number.isSafeInteger(unitCost) || unitCost < 0)
+      throw new Error('قیمت خرید واحد نامعتبر است.');
+
+    const allocations = [];
+    let assigned = 0;
+
+    for (const itemRow of el('variant-modal-list').querySelectorAll('tr[data-variant-id]')) {
+      if (!itemRow.querySelector('.variant-picked').checked) continue;
+
+      const quantity = numberValue(itemRow.querySelector('.variant-quantity').value);
+      const salePrice = numberValue(itemRow.querySelector('.variant-sale-price').value);
+      const variant = variants.find(v => v.id === itemRow.dataset.variantId);
+
+      if (!variant) throw new Error('تنوع انتخاب‌شده پیدا نشد.');
+      if (!Number.isSafeInteger(quantity) || quantity <= 0)
+        throw new Error('تعداد تنوع انتخاب‌شده نامعتبر است.');
+      if (!Number.isSafeInteger(salePrice) || salePrice <= unitCost)
+        throw new Error('قیمت فروش باید بیشتر از قیمت خرید باشد.');
+
+
+      assigned += quantity;
+      allocations.push({
+        product_id: variant.product_id,
+        variant_id: variant.id,
+        color: variant.color || '',
+        barcode: variant.barcode || '',
+        size: variant.size || '',
+        variant_code: variant.variant_code || '',
+        sale_price: salePrice,
+        quantity
+      });
+    }
+
+    const color = el('new-variant-color').value.trim();
+    const size = el('new-variant-size').value.trim();
+    const price = numberValue(el('new-variant-price').value);
+    const quantity = numberValue(el('new-variant-quantity').value);
+
+    if (color || size || price || quantity) {
+      if (!color || !size)
+        throw new Error('رنگ و سایز تنوع جدید را وارد کن.');
+      if (!Number.isSafeInteger(quantity) || quantity <= 0)
+        throw new Error('تعداد تنوع جدید نامعتبر است.');
+      if (!Number.isSafeInteger(price) || price <= unitCost)
+        throw new Error('قیمت فروش تنوع جدید باید بیشتر از قیمت خرید باشد.');
+
+      if (allocations.some(v =>
+        normalizeText(v.color) === normalizeText(color) &&
+        normalizeText(v.size) === normalizeText(size)
+      )) throw new Error('این ترکیب رنگ و سایز تکراری است.');
+
+      const productForCheck = products.find(p => normalizeText(p.name) === normalizeText(name));
+      if (productForCheck && variants.some(v =>
+        v.product_id === productForCheck.id &&
+        normalizeText(v.color) === normalizeText(color) &&
+        normalizeText(v.size) === normalizeText(size)
+      )) throw new Error('این ترکیب رنگ و سایز قبلاً ثبت شده است؛ از فهرست تنوع‌های موجود انتخابش کن.');
+
+      assigned += quantity;
+      allocations.push({
+        product_id: null,
+        variant_id: null,
+        color,
+        size,
+        barcode: '',
+        variant_code: '',
+        sale_price: price,
+        quantity,
+        is_new: true
+      });
+    }
+
+    if (assigned !== total)
+      throw new Error(`تعداد تخصیص‌یافته ${assigned} است؛ تعداد کل ${total} است.`);
+
+    const product = await resolveProduct(name);
+
+    for (const item of allocations) {
+      if (item.is_new) {
+        const variant = await resolveVariant(product.id, item.color, item.size);
+        item.product_id = product.id;
+        item.variant_id = variant.id;
+        item.barcode = variant.barcode || '';
+        item.variant_code = variant.variant_code || '';
+        delete item.is_new;
+      }
+    }
+
+    row._variants = allocations;
+    updateVariantSummary(row);
+    calculateTotals();
+    closeVariantModal();
+    showMessage('تخصیص تنوع‌ها ثبت شد.','success');
+
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message,'error');
+  }
+}
+/* شروع صفحه */
+
+async function startPage() {
+  try {
+    const loggedIn = await checkLogin();
+
+    if (!loggedIn) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    initDatePicker();
+    await loadBaseData();
+    clearForm();
+
+    bindMoneyInput(el('shared-expenses'));
+
+    el('open-new').addEventListener('click',() => {
+      clearForm();
+      setView('form-view');
+    });
+
+    el('open-drafts').addEventListener('click',async() => {
+      try {
+        await loadDraftList();
+        setView('drafts-view');
+      } catch(error) {
+        showMessage(error.message,'error');
+      }
+    });
+
+    el('open-posted').addEventListener('click',async() => {
+      try {
+        await loadPostedList();
+        setView('posted-view');
+      } catch(error) {
+        showMessage(error.message,'error');
+      }
+    });
+
+    el('back-dashboard').addEventListener('click',() => {
+      window.location.href = 'dashboard.html';
+    });
+
+    el('back-home').addEventListener('click',() => setView('home-view'));
+    el('back-drafts').addEventListener('click',() => setView('home-view'));
+    el('back-posted').addEventListener('click',() => setView('home-view'));
+
+    el('add-item').addEventListener('click',() => addItem());
+    el('add-payment').addEventListener('click',() => addPayment());
+
+    el('shared-expenses').addEventListener('input',calculateTotals);
+
+    /* پر شدن خودکار اطلاعات تأمین‌کننده */
+    el('supplier-name').addEventListener('change',fillSupplierFromName);
+    el('supplier-name').addEventListener('input',event => {
+      if (!event.inputType || event.inputType === 'insertReplacementText')
+        fillSupplierFromName();
+    });
+
+    el('save-draft').addEventListener('click',saveDraft);
+
+    el('new-purchase').addEventListener('click',() => {
+      if (hasFormData()) {
+        el('new-modal').style.display = 'flex';
+        return;
+      }
+      clearForm();
+      showMessage('فرم برای فاکتور جدید آماده شد.','info');
+    });
+
+    el('confirm-new').addEventListener('click',() => {
+      el('new-modal').style.display = 'none';
+      clearForm();
+      showMessage('فرم برای فاکتور جدید آماده شد.','info');
+    });
+
+    el('cancel-new').addEventListener('click',() => {
+      el('new-modal').style.display = 'none';
+    });
+
+    el('confirm-delete').addEventListener('click',confirmDeleteDraft);
+
+    el('cancel-delete').addEventListener('click',() => {
+      pendingDeleteId = null;
+      el('delete-modal').style.display = 'none';
+    });
+
+    el('confirm-post').addEventListener('click',confirmPostPurchase);
+
+    el('cancel-post').addEventListener('click',() => {
+      pendingPostId = null;
+      el('post-modal').style.display = 'none';
+    });
+
+    el('close-details').addEventListener('click',() => {
+      el('details-modal').style.display = 'none';
+    });
+
+  } catch(error) {
+    console.error(error);
+    showMessage('خطا در راه‌اندازی صفحه: ' + error.message,'error');
+  }
+}
+
+startPage();
+</script>
+
+<script src="js/calendar.js?v=7"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

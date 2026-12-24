@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پشتیبان‌گیری | ماه‌سو</title>
+<style>
+body{margin:0;padding:12px;background:#f4f1e8;color:#302f29;font:13px Tahoma,sans-serif;line-height:2}
+.card{background:#fffdf8;border:1px solid #e4ddce;border-radius:14px;padding:14px;margin-bottom:10px}
+button{width:100%;font:bold 13px Tahoma;padding:12px;border:0;border-radius:10px;background:#596d43;color:#fff;margin-top:6px}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card"><button onclick="location.href='dashboard.html'">⌂ داشبورد</button></div>
+<div class="card">
+  <b>پشتیبان کامل اطلاعات</b><br>
+  فایل شامل مشتریان و حساب‌هاست؛ آن را برای دیگران نفرستید.
+  <button id="save">دریافت فایل پشتیبان</button>
+  <div id="message"></div>
+</div>
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const $ = id => document.getElementById(id);
+const last = localStorage.getItem('mahso_backup_at');
+if (last) $('message').textContent = 'آخرین پشتیبان: ' + new Date(last).toLocaleString('fa-IR');
+
+$('save').onclick = async () => {
+  $('save').disabled = true;
+  $('message').textContent = 'در حال آماده‌سازی...';
+  const { data, error } = await db.rpc('export_my_data');
+  if (error) {
+    $('message').textContent = 'خطا: ' + error.message;
+  } else {
+    const now = new Date().toISOString();
+    const file = new Blob([JSON.stringify({ app: 'mahso', date: now, tables: data })], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'mahso_data_' + now.slice(0, 16).replace(/:/g, '-') + '.json';
+    link.click();
+    localStorage.setItem('mahso_backup_at', now);
+    const rows = Object.values(data).reduce((s, x) => s + x.length, 0);
+    $('message').textContent = '✓ فایل ' + link.download + ' با ' + rows.toLocaleString('fa-IR') + ' ردیف در پوشه Download ذخیره شد.';
+  }
+  $('save').disabled = false;
+};
+</script>
+<script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برداشت و واریز صاحب فروشگاه | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#f4f1e8;color:#302f29;font:13px Tahoma,sans-serif;line-height:1.9}
+.card{background:#fffdf8;border:1px solid #e4ddce;border-radius:14px;padding:12px;margin-bottom:10px}
+input,select,button{width:100%;font:13px Tahoma;padding:10px;border-radius:9px;border:1px solid #d8d2c2;background:#fff;margin-top:6px}
+button{background:#596d43;color:#fff;border:0;font-weight:bold;cursor:pointer}
+button.soft{background:#eae8df;color:#55584c}
+button.red{background:#a7473d}
+button.amber{background:#9c6b21}
+.row-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-inline > *{flex:1;min-width:140px}
+.table-wrap{max-height:440px;overflow:auto;border:1px solid #e4ddce;border-radius:10px;margin-top:8px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
+th,td{padding:8px 7px;border-bottom:1px solid #ece6d8;text-align:right;vertical-align:middle}
+th{position:sticky;top:0;background:#f3efe4;color:#302f29;font-weight:bold;z-index:1}
+tr:hover td{background:#faf7f0}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:bold}
+.badge-w{background:#fdecea;color:#9b2c23}
+.badge-d{background:#e7f3ea;color:#276738}
+.actions-cell{white-space:nowrap}
+.actions-cell button{width:auto;padding:5px 9px;margin:0 2px;font-size:11px;border-radius:7px}
+.edit-box{border:1px solid #d6c89f;background:#fffaf0;border-radius:12px;padding:10px;margin-top:10px}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card"><button class="soft" onclick="location.href='dashboard.html'">⌂ داشبورد</button></div>
+<div class="card" id="message">در حال دریافت...</div>
+
+<div class="card">
+  <select id="txType">
+    <option value="withdraw">ثبت برداشت</option>
+    <option value="deposit">ثبت واریز</option>
+  </select>
+  <input id="amount" inputmode="numeric" placeholder="مبلغ (تومان)">
+  <select id="account"></select>
+  <input id="note" placeholder="توضیحات (اختیاری)">
+  <button id="save">ثبت تراکنش</button>
+</div>
+
+<div class="card">
+  <div class="row-inline">
+    <strong>جدول واریز و برداشت (حداکثر ~۱۰ ردیف قابل مشاهده با اسکرول)</strong>
+    <select id="filterType" style="max-width:170px;margin-top:0">
+      <option value="all">همه موارد</option>
+      <option value="withdraw">فقط برداشت</option>
+      <option value="deposit">فقط واریز</option>
+    </select>
+  </div>
+
+  <div id="editPanel" class="edit-box" style="display:none">
+    <strong id="editTitle">ویرایش تراکنش</strong>
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editKind">
+    <input id="editAmount" inputmode="numeric" placeholder="مبلغ جدید (تومان)">
+    <select id="editAccount"></select>
+    <input id="editNote" placeholder="توضیحات">
+    <div class="row-inline" style="margin-top:6px">
+      <button id="editSave" class="amber" style="margin-top:0">ذخیره تغییرات</button>
+      <button id="editCancel" class="soft" type="button" style="margin-top:0">انصراف</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>نوع</th>
+          <th>مبلغ</th>
+          <th>حساب</th>
+          <th>تاریخ</th>
+          <th>توضیحات</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+      <tbody id="txBody">
+        <tr><td colspan="6">در حال بارگذاری...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = v => Number(String(v)
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[^\d]/g, '') || 0);
+const say = t => document.getElementById('message').textContent = t;
+const $ = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString('fa-IR');
+
+// در صورت تفاوت نام RPCهای واریز یا ویرایش در دیتابیس، این مقادیر را تنظیم کنید
+const RPC_NAMES = {
+  withdrawList: 'owner_withdrawals_list',
+  withdrawAdd: 'owner_withdraw',
+  withdrawDelete: 'owner_withdraw_delete',
+  withdrawUpdate: 'owner_withdraw_update',
+  depositList: 'owner_deposits_list',
+  depositAdd: 'owner_deposit',
+  depositDelete: 'owner_deposit_delete',
+  depositUpdate: 'owner_deposit_update'
+};
+
+let accountsCache = [];
+let allRowsCache = [];
+
+async function run(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+async function safeRpc(fnName, params) {
+  try {
+    return await run(db.rpc(fnName, params));
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (msg.includes('Could not find the function') || msg.includes('does not exist')) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+function sure(button, question) {
+  if (button.dataset.sure) return true;
+  button.dataset.sure = '1';
+  button.dataset.text = button.textContent;
+  button.textContent = question;
+  return false;
+}
+
+function reset(button) {
+  if (button && button.dataset.sure) {
+    button.textContent = button.dataset.text;
+    delete button.dataset.sure;
+  }
+}
+
+function accountNameById(id) {
+  const found = accountsCache.find(a => String(a.id) === String(id));
+  return found ? found.name : '-';
+}
+
+function renderTable() {
+  const filter = $('filterType').value;
+  const rows = allRowsCache.filter(r => filter === 'all' || r.kind === filter);
+  const totalWithdraw = rows.filter(r => r.kind === 'withdraw').reduce((s, r) => s + Number(r.amount || 0), 0);
+  const totalDeposit = rows.filter(r => r.kind === 'deposit').reduce((s, r) => s + Number(r.amount || 0), 0);
+
+  if (filter === 'all') {
+    say(`جمع برداشت: ${fa(totalWithdraw)} تومان | جمع واریز: ${fa(totalDeposit)} تومان | تعداد: ${fa(rows.length)}`);
+  } else if (filter === 'withdraw') {
+    say(`جمع برداشت‌های فهرست: ${fa(totalWithdraw)} تومان`);
+  } else {
+    say(`جمع واریزهای فهرست: ${fa(totalDeposit)} تومان`);
+  }
+
+  if (!rows.length) {
+    $('txBody').innerHTML = '<tr><td colspan="6">موردی برای نمایش وجود ندارد.</td></tr>';
+    return;
+  }
+
+  $('txBody').innerHTML = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const isWithdraw = r.kind === 'withdraw';
+    const badgeHtml = isWithdraw
+      ? '<span class="badge badge-w">برداشت</span>'
+      : '<span class="badge badge-d">واریز</span>';
+    const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('fa-IR') : '-';
+    const accLabel = esc(r.account_name || accountNameById(r.account_id));
+
+    tr.innerHTML = `
+      <td>${badgeHtml}</td>
+      <td><b>${fa(r.amount)}</b> تومان</td>
+      <td>${accLabel}</td>
+      <td>${esc(dateStr)}</td>
+      <td>${esc(r.description || '-')}</td>
+      <td class="actions-cell">
+        <button type="button" class="amber btn-edit">ویرایش</button>
+        <button type="button" class="red btn-del">حذف</button>
+      </td>`;
+
+    const editBtn = tr.querySelector('.btn-edit');
+    const delBtn = tr.querySelector('.btn-del');
+
+    editBtn.onclick = () => openEdit(r);
+    delBtn.onclick = () => {
+      if (!sure(delBtn, 'مطمئنی؟ دوباره بزن')) return;
+      deleteRow(r, delBtn);
+    };
+
+    $('txBody').appendChild(tr);
+  }
+}
+
+function openEdit(row) {
+  $('editPanel').style.display = 'block';
+  $('editId').value = row.id;
+  $('editKind').value = row.kind;
+  $('editTitle').textContent = row.kind === 'withdraw' ? 'ویرایش برداشت' : 'ویرایش واریز';
+  $('editAmount').value = Number(row.amount || 0).toLocaleString('en-US');
+  $('editNote').value = row.description || '';
+  if (row.account_id) {
+    $('editAccount').value = String(row.account_id);
+  }
+  $('editPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeEdit() {
+  $('editPanel').style.display = 'none';
+  $('editId').value = '';
+  $('editKind').value = '';
+  $('editAmount').value = '';
+  $('editNote').value = '';
+  reset($('editSave'));
+}
+
+async function deleteRow(row, button) {
+  button.disabled = true;
+  try {
+    if (row.kind === 'withdraw') {
+      await run(db.rpc(RPC_NAMES.withdrawDelete, { p_id: row.id }));
+    } else {
+      const res = await safeRpc(RPC_NAMES.depositDelete, { p_id: row.id });
+      if (res === null) {
+        await run(db.from('owner_deposits').delete().eq('id', row.id));
+      }
+    }
+    if ($('editId').value === String(row.id)) closeEdit();
+    await load();
+  } catch (e) {
+    say('خطا در حذف: ' + e.message);
+    button.disabled = false;
+    reset(button);
+  }
+}
+
+$('editAmount').oninput = () => {
+  const n = num($('editAmount').value);
+  $('editAmount').value = n ? n.toLocaleString('en-US') : '';
+  reset($('editSave'));
+};
+
+$('editCancel').onclick = closeEdit;
+
+$('editSave').onclick = async () => {
+  const id = $('editId').value;
+  const kind = $('editKind').value;
+  const amount = num($('editAmount').value);
+  const accountId = $('editAccount').value;
+  const note = $('editNote').value.trim() || null;
+
+  if (!id || !kind) return;
+  if (!amount) return say('مبلغ ویرایش را وارد کنید.');
+  if (!sure($('editSave'), 'تأیید ذخیره تغییرات؟')) return;
+
+  $('editSave').disabled = true;
+  try {
+    if (kind === 'withdraw') {
+      const rpcRes = await safeRpc(RPC_NAMES.withdrawUpdate, {
+        p_id: id, p_account_id: accountId, p_amount: amount, p_note: note
+      });
+      if (rpcRes === null) {
+        await run(db.from('owner_withdrawals')
+          .update({ account_id: accountId, amount, description: note })
+          .eq('id', id));
+      }
+    } else {
+      const rpcRes = await safeRpc(RPC_NAMES.depositUpdate, {
+        p_id: id, p_account_id: accountId, p_amount: amount, p_note: note
+      });
+      if (rpcRes === null) {
+        await run(db.from('owner_deposits')
+          .update({ account_id: accountId, amount, description: note })
+          .eq('id', id));
+      }
+    }
+    closeEdit();
+    await load();
+  } catch (e) {
+    say('خطا در ویرایش: ' + e.message);
+  } finally {
+    $('editSave').disabled = false;
+    reset($('editSave'));
+  }
+};
+
+async function load() {
+  const accounts = await run(db.rpc('account_balances'));
+  accountsCache = accounts || [];
+  const optionsHtml = accountsCache.map(a =>
+    `<option value="${a.id}">${esc(a.name)} | موجودی ${fa(a.balance)}</option>`).join('');
+  $('account').innerHTML = optionsHtml;
+  $('editAccount').innerHTML = optionsHtml;
+
+  const wRows = (await run(db.rpc(RPC_NAMES.withdrawList))) || [];
+  let dRows = await safeRpc(RPC_NAMES.depositList);
+  if (dRows === null) {
+    try {
+      dRows = await run(db.from('owner_deposits').select('*').order('created_at', { ascending: false }));
+    } catch (_) {
+      dRows = [];
+    }
+  }
+
+  const normalizedW = wRows.map(r => ({ ...r, kind: 'withdraw' }));
+  const normalizedD = (dRows || []).map(r => ({ ...r, kind: 'deposit' }));
+
+  allRowsCache = [...normalizedW, ...normalizedD].sort((a, b) =>
+    new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
+
+  renderTable();
+}
+
+$('filterType').onchange = renderTable;
+
+$('amount').oninput = () => {
+  const n = num($('amount').value);
+  $('amount').value = n ? n.toLocaleString('en-US') : '';
+  reset($('save'));
+};
+
+$('txType').onchange = () => {
+  reset($('save'));
+  $('save').textContent = $('txType').value === 'deposit' ? 'ثبت واریز' : 'ثبت برداشت';
+};
+
+$('save').onclick = async () => {
+  const kind = $('txType').value;
+  const amount = num($('amount').value);
+  if (!amount) return say('مبلغ را وارد کنید.');
+  const label = kind === 'deposit' ? 'واریز' : 'برداشت';
+  if (!sure($('save'), `تأیید ${label} ${fa(amount)} تومان؟`)) return;
+
+  $('save').disabled = true;
+  try {
+    const payload = {
+      p_account_id: $('account').value,
+      p_amount: amount,
+      p_note: $('note').value.trim() || null
+    };
+    if (kind === 'withdraw') {
+      await run(db.rpc(RPC_NAMES.withdrawAdd, payload));
+    } else {
+      const rpcRes = await safeRpc(RPC_NAMES.depositAdd, payload);
+      if (rpcRes === null) {
+        await run(db.from('owner_deposits').insert({
+          account_id: $('account').value,
+          amount,
+          description: $('note').value.trim() || null
+        }));
+      }
+    }
+    $('amount').value = $('note').value = '';
+    await load();
+    window.scrollTo(0, 0);
+  } catch (e) {
+    say('خطا: ' + e.message);
+  } finally {
+    $('save').disabled = false;
+    reset($('save'));
+  }
+};
+
+load().catch(e => say('خطا: ' + e.message));
+</script>
+<script src="js/home.js"></script>
+<script src="js/deposit-add.js"></script>
+</body>
+</html>

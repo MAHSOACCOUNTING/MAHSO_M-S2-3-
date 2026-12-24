@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<script src="js/jdate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f1e8">
+<title>اقساط مشتریان | ماه‌سو</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:12px;background:#f4f1e8;
+  color:#34372f;font-family:Tahoma,sans-serif
+}
+.header,.section{
+  background:#fff;border:1px solid #e5e1d5;
+  border-radius:14px;padding:15px;margin-bottom:13px
+}
+.brand{font-size:22px;font-weight:bold;color:#68784f}
+.subtitle{font-size:12px;color:#777;margin-top:7px}
+h2{font-size:16px;color:#414b35;margin:0 0 13px}
+h3{
+  font-size:14px;color:#596d43;margin:18px 0 10px;
+  padding-bottom:8px;border-bottom:1px solid #e5e1d5
+}
+label{
+  display:block;font-size:12px;font-weight:bold;
+  margin:11px 0 6px;color:#55594c
+}
+input,select,textarea{
+  width:100%;padding:10px;border:1px solid #d8d2c2;
+  border-radius:9px;font:13px Tahoma;background:#fff;color:#34372f
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:#68784f
+}
+button{
+  border:0;border-radius:8px;padding:10px 12px;
+  background:#596d43;color:#fff;font:12px Tahoma;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.toolbar,.actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.search{flex:1;min-width:170px}
+.btn-gray{background:#888}
+.btn-blue{background:#1976d2}
+.btn-red{background:#b83d35}
+.btn-light{background:#e8e5da;color:#414b35}
+.btn-gold{background:#9b7830}
+.btn-small{padding:7px 9px;font-size:11px}
+.hidden{display:none!important}
+.message{font-size:12px;line-height:1.9;margin-top:10px;overflow-wrap:anywhere}
+.empty{text-align:center;color:#888;font-size:13px;padding:22px 8px}
+.muted{color:#888;font-size:11px;line-height:1.8}
+.money{font-weight:bold;color:#596d43}
+.danger{color:#b83d35}
+.success{color:#388e3c}
+
+.stats-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px
+}
+.stat{
+  background:#f8f7f2;border:1px solid #e5e1d5;
+  border-radius:10px;padding:11px;min-height:75px
+}
+.stat-title{font-size:11px;color:#777}
+.stat-value{font-size:15px;font-weight:bold;color:#596d43;margin-top:9px}
+.stat.debt .stat-value{color:#b83d35}
+
+.contract-card{
+  border:1px solid #e5e1d5;border-radius:11px;
+  padding:13px;margin-top:11px;background:#fff
+}
+.contract-name{font-size:14px;font-weight:bold;color:#414b35}
+.contract-info{font-size:12px;color:#777;line-height:2;margin-top:7px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{
+  display:inline-block;padding:5px 8px;border-radius:7px;
+  font-size:10px;background:#e8e5da;color:#555
+}
+.badge.green{background:#e0eddf;color:#35633a}
+.badge.red{background:#f6dddd;color:#a22d2d}
+.badge.gold{background:#f4e8bd;color:#765716}
+.contract-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+
+.installment-group{margin-top:14px}
+.installment-group-header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;margin-bottom:8px;flex-wrap:wrap
+}
+.installment-group-title{font-size:13.5px;font-weight:bold;color:#414b35;margin:0}
+.installment-scroll{
+  width:100%;max-height:360px;overflow-x:auto;overflow-y:auto;
+  border:1px solid #e5e1d5;border-radius:10px;background:#fff;
+  -webkit-overflow-scrolling:touch
+}
+.installment-table{
+  width:100%;min-width:920px;border-collapse:collapse;
+  font-size:12px;text-align:right
+}
+.installment-table thead th{
+  position:sticky;top:0;z-index:2;background:#596d43;color:#fff;
+  padding:9px 8px;font-weight:bold;white-space:nowrap;
+  border-bottom:1px solid #495a36
+}
+.installment-table tbody td{
+  padding:8px;border-bottom:1px solid #efece3;
+  vertical-align:middle;white-space:nowrap
+}
+.installment-table tbody tr:hover td{background:#f8f7f2}
+.installment-table .table-actions{display:flex;gap:5px;flex-wrap:nowrap}
+.installment-table .table-actions button{padding:6px 8px;font-size:11px}
+.installment-detail-row td{
+  background:#f8f7f2!important;padding:10px!important;white-space:normal!important
+}
+
+.detail-panel{
+  background:#f8f7f2;border:1px solid #e5e1d5;
+  border-radius:10px;padding:12px;margin-top:12px
+}
+.installment-row{
+  background:#fff;border:1px solid #e5e1d5;
+  border-radius:9px;padding:11px;margin-top:9px
+}
+.installment-head{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:8px;font-size:12px;font-weight:bold
+}
+.installment-info{font-size:11px;color:#777;line-height:2;margin-top:7px}
+.installment-status{font-size:10px;padding:4px 7px;border-radius:6px}
+.status-paid{background:#e0eddf;color:#35633a}
+.status-partial{background:#f4e8bd;color:#765716}
+.status-overdue{background:#f6dddd;color:#a22d2d}
+.status-unpaid{background:#e8e5da;color:#555}
+
+.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 10px
+}
+.full{grid-column:1/-1}
+.schedule-row{
+  border:1px solid #e5e1d5;border-radius:9px;
+  padding:10px;margin-top:9px;background:#f8f7f2
+}
+.schedule-row-top{
+  display:flex;justify-content:space-between;
+  align-items:center;font-size:12px;font-weight:bold
+}
+.schedule-row .form-grid{margin-top:5px}
+.schedule-row input{padding:9px;font-size:12px}
+
+.modal{
+  position:fixed;inset:0;background:#0008;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;overflow-y:auto
+}
+.modal-box{
+  width:100%;max-width:480px;max-height:92vh;
+  overflow-y:auto;background:#fff;border-radius:13px;padding:16px
+}
+.modal-title{
+  font-size:16px;color:#414b35;font-weight:bold;margin-bottom:12px
+}
+.allocation-row{
+  display:grid;grid-template-columns:1fr 115px;
+  gap:8px;align-items:center;padding:9px 0;
+  border-bottom:1px solid #e5e1d5
+}
+.allocation-name{font-size:11px;line-height:1.8}
+.allocation-row input{padding:8px}
+.footer{text-align:center;color:#999;font-size:11px;margin:22px 0}
+
+@media(max-width:480px){
+  body{padding:9px}
+  .form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .allocation-row{grid-template-columns:1fr 105px}
+}
+</style>
+  <script src="js/lib/jalaali.min.js?v=9"></script>
+<link rel="stylesheet" href="css/look.css">
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+
+<div class="header">
+  <div class="brand">MAHSO</div>
+  <div class="subtitle">مدیریت اقساط مشتریان پوشاک ماه‌سو 🌿</div>
+</div>
+
+<!-- خلاصه وضعیت -->
+<div class="section">
+  <h2>خلاصه وضعیت اقساط</h2>
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-title">قراردادهای فعال</div>
+      <div class="stat-value" id="activeCount">۰</div>
+    </div>
+    <div class="stat">
+      <div class="stat-title">مجموع مانده قراردادها</div>
+      <div class="stat-value" id="totalRemaining">۰ تومان</div>
+    </div>
+    <div class="stat debt">
+      <div class="stat-title">مجموع اقساط معوق</div>
+      <div class="stat-value" id="overdueTotal">۰ تومان</div>
+    </div>
+    <div class="stat">
+      <div class="stat-title">اقساط سررسید امروز</div>
+      <div class="stat-value" id="todayTotal">۰ تومان</div>
+    </div>
+  </div>
+</div>
+
+<!-- جستجو -->
+<div class="section">
+  <h2>جستجوی قرارداد</h2>
+  <div class="toolbar">
+    <input id="contractSearch" class="search" type="search"
+      placeholder="نام مشتری، شماره تماس یا شماره فاکتور...">
+    <button id="refreshBtn" type="button" class="btn-light">به‌روزرسانی</button>
+  </div>
+  <div id="pageMessage" class="message"></div>
+</div>
+
+<!-- فهرست قراردادها -->
+<div class="section">
+  <h2 id="contractListTitle">قراردادهای اقساطی</h2>
+  <div id="contractList" class="empty">در حال دریافت اطلاعات...</div>
+
+  <div id="installmentTablesWrap" class="hidden">
+    <!-- جدول اول: اقساط تسویه نشده -->
+    <div class="installment-group">
+      <div class="installment-group-header">
+        <h3 class="installment-group-title" style="margin:0;border:0;padding:0">
+          قراردادهای اقساطی تسویه نشده (دارای مانده)
+        </h3>
+        <span class="badge red" id="unsettledContractsBadge">۰ قرارداد</span>
+      </div>
+      <div class="installment-scroll">
+        <table class="installment-table" id="unsettledContractsTable">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>مشتری</th>
+              <th>شماره تماس</th>
+              <th>فاکتور</th>
+              <th>مبلغ کل</th>
+              <th>پیش‌پرداخت</th>
+              <th>مجموع پرداختی</th>
+              <th>مانده قرارداد</th>
+              <th>اقساط / سررسید</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="unsettledContractsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- جدول دوم: اقساط تسویه شده -->
+    <div class="installment-group" style="margin-top:20px">
+      <div class="installment-group-header">
+        <h3 class="installment-group-title" style="margin:0;border:0;padding:0">
+          قراردادهای اقساطی تسویه شده (مانده صفر)
+        </h3>
+        <span class="badge green" id="settledContractsBadge">۰ قرارداد</span>
+      </div>
+      <div class="installment-scroll">
+        <table class="installment-table" id="settledContractsTable">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>مشتری</th>
+              <th>شماره تماس</th>
+              <th>فاکتور</th>
+              <th>مبلغ کل</th>
+              <th>پیش‌پرداخت</th>
+              <th>مجموع پرداختی</th>
+              <th>مانده قرارداد</th>
+              <th>اقساط / سررسید</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="settledContractsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- مودال برنامه اقساط -->
+<div id="scheduleModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-title">برنامه اقساط قرارداد</div>
+    <div id="scheduleContractInfo" class="muted"></div>
+
+    <div class="detail-panel">
+      <div class="muted">مانده قرارداد که باید در برنامه اقساط تقسیم شود:</div>
+      <div class="money" id="scheduleExpected">۰ تومان</div>
+      <div class="muted" id="scheduleSumInfo"></div>
+    </div>
+
+    <div id="scheduleRows"></div>
+
+    <div class="toolbar" style="margin-top:12px">
+      <button type="button" id="addScheduleRowBtn" class="btn-light">
+        + افزودن قسط
+      </button>
+    </div>
+
+    <div id="scheduleMessage" class="message"></div>
+
+    <div class="toolbar" style="margin-top:17px">
+      <button type="button" id="saveScheduleBtn">ذخیره برنامه اقساط</button>
+      <button type="button" id="closeScheduleBtn" class="btn-gray">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال دریافت وجه -->
+<div id="paymentModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-title">دریافت وجه قسط</div>
+    <div id="paymentContractInfo" class="muted"></div>
+
+    <label>حساب دریافت‌کننده</label>
+    <select id="paymentAccount"></select>
+
+    <div class="form-grid">
+      <div>
+        <label>مبلغ دریافتی (تومان)</label>
+        <input id="paymentAmount" type="text"
+  inputmode="numeric" autocomplete="off"
+  placeholder="مثلاً ۵,۰۰۰,۰۰۰">
+      </div>
+      <div>
+  <label>تاریخ دریافت</label>
+  <input id="paymentDateJalali" type="text"
+    placeholder="انتخاب تاریخ شمسی"
+    readonly onclick="openPaymentJalaliCalendar()">
+  <input id="paymentDate" type="hidden">
+  <div id="paymentJalaliCalendar" class="hidden"></div>
+      </div>
+      <div class="full">
+        <label>روش پرداخت</label>
+        <select id="paymentMethod">
+          <option value="cash">نقدی</option>
+          <option value="pos">کارت‌خوان</option>
+          <option value="bank">واریز بانکی</option>
+          <option value="other">سایر</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>توضیحات</label>
+        <textarea id="paymentNotes" rows="2"
+          placeholder="توضیحات اختیاری"></textarea>
+      </div>
+    </div>
+
+    <h3>تقسیم مبلغ بین اقساط</h3>
+    <div class="muted">
+      مبلغ پرداختی را بین یک یا چند قسط تقسیم کن. مجموع تخصیص‌ها باید دقیقاً برابر مبلغ دریافتی باشد.
+    </div>
+
+    <div id="allocationRows"></div>
+
+    <div class="detail-panel">
+      <div>مبلغ دریافتی: <strong id="allocationPaymentTotal">۰</strong></div>
+      <div>مجموع تخصیص‌ها: <strong id="allocationSum">۰</strong></div>
+      <div id="allocationDifference" class="message"></div>
+    </div>
+
+    <div id="paymentMessage" class="message"></div>
+
+    <div class="toolbar" style="margin-top:17px">
+      <button type="button" id="submitPaymentBtn">ثبت دریافت وجه</button>
+      <button type="button" id="closePaymentBtn" class="btn-gray">بستن</button>
+    </div>
+  </div>
+</div>
+<div id="paymentReceiptModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-title">رسید دریافت وجه</div>
+
+    <div class="muted" style="margin-bottom:10px">
+      متن زیر را بررسی کن و روش ارسال را انتخاب کن.
+    </div>
+
+    <textarea
+      id="paymentReceiptText"
+      rows="9"
+      readonly
+      style="width:100%;resize:vertical;line-height:2"
+    ></textarea>
+
+    <div class="form-actions" style="margin-top:14px">
+      <button type="button" id="sendReceiptSMSBtn">
+        ارسال پیامک
+      </button>
+
+      <button type="button" id="shareReceiptBtn">
+        اشتراک‌گذاری
+      </button>
+
+      <button type="button" id="closeReceiptBtn">
+        بستن
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">MAHSO ACCOUNTING © 2026</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+
+<script>
+const db = window.supabaseClient;
+
+const el = id => document.getElementById(id);
+
+let currentUserId = null;
+
+let contractsCache = [];
+let customersCache = [];
+let salesCache = [];
+let accountsCache = [];
+let scheduleCache = [];
+let paymentsCache = [];
+let allocationsCache = [];
+
+let currentScheduleContract = null;
+let currentPaymentContract = null;
+let scheduleCalendarYear;
+let scheduleCalendarMonth;
+let activeScheduleCalendar = null;
+let currentReceiptContract = null;
+let currentReceiptPhone = "";
+function money(amount){
+  return Number(amount || 0).toLocaleString("fa-IR") + " تومان";
+}
+
+function numberFa(amount){
+  return Number(amount || 0).toLocaleString("fa-IR");
+}
+
+function todayISO(){
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+  let paymentCalendarYear;
+let paymentCalendarMonth;
+
+const paymentMonthNames = [
+  "فروردین","اردیبهشت","خرداد","تیر",
+  "مرداد","شهریور","مهر","آبان",
+  "آذر","دی","بهمن","اسفند"
+];
+
+function openPaymentJalaliCalendar(){
+  const iso = el("paymentDate").value || todayISO();
+  const parts = iso.split("-").map(Number);
+
+  const jalaliDate = jalaali.toJalaali(
+    parts[0], parts[1], parts[2]
+  );
+
+  paymentCalendarYear = jalaliDate.jy;
+  paymentCalendarMonth = jalaliDate.jm;
+
+  renderPaymentJalaliCalendar();
+  el("paymentJalaliCalendar").classList.remove("hidden");
+}
+
+function renderPaymentJalaliCalendar(){
+  const calendar = el("paymentJalaliCalendar");
+  const year = paymentCalendarYear;
+  const month = paymentCalendarMonth;
+
+  const firstDay = jalaali.toGregorian(year, month, 1);
+  const weekDay = new Date(
+    firstDay.gy,
+    firstDay.gm - 1,
+    firstDay.gd
+  ).getDay();
+
+  const offset = (weekDay + 1) % 7;
+  const days = jalaali.jalaaliMonthLength(year, month);
+
+  let html = `
+  <div style="padding:12px;border:1px solid #d5d0c3;border-radius:10px;margin-top:8px;background:#f4f1e8;color:#333">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button type="button" id="paymentCalPrev">ماه قبل</button>
+        <strong>${paymentMonthNames[month-1]} ${numberFa(year)}</strong>
+        <button type="button" id="paymentCalNext">ماه بعد</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">
+        ${["ش","ی","د","س","چ","پ","ج"].map(x => `<strong>${x}</strong>`).join("")}
+  `;
+
+  for(let i=0;i<offset;i++){
+    html += `<span></span>`;
+  }
+
+  for(let day=1;day<=days;day++){
+    html += `
+      <button type="button" data-payment-day="${day}"
+        style="padding:8px 2px;border:1px solid #596d43;border-radius:6px;background:#596d43;color:white;font-weight:bold">
+        ${numberFa(day)}
+      </button>
+    `;
+  }
+
+  html += `</div></div>`;
+  calendar.innerHTML = html;
+
+  el("paymentCalPrev").addEventListener("click",()=>{
+    paymentCalendarMonth--;
+    if(paymentCalendarMonth < 1){
+      paymentCalendarMonth = 12;
+      paymentCalendarYear--;
+    }
+    renderPaymentJalaliCalendar();
+  });
+
+  el("paymentCalNext").addEventListener("click",()=>{
+    paymentCalendarMonth++;
+    if(paymentCalendarMonth > 12){
+      paymentCalendarMonth = 1;
+      paymentCalendarYear++;
+    }
+    renderPaymentJalaliCalendar();
+  });
+
+  calendar.querySelectorAll("[data-payment-day]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const day = Number(button.dataset.paymentDay);
+      const gregorian = jalaali.toGregorian(
+        paymentCalendarYear,
+        paymentCalendarMonth,
+        day
+      );
+
+      const iso = [
+        gregorian.gy,
+        String(gregorian.gm).padStart(2,"0"),
+        String(gregorian.gd).padStart(2,"0")
+      ].join("-");
+
+      el("paymentDate").value = iso;
+      el("paymentDateJalali").value =
+        numberFa(paymentCalendarYear) + "/" +
+        numberFa(paymentCalendarMonth).padStart(2,"۰") + "/" +
+        numberFa(day).padStart(2,"۰");
+
+      calendar.classList.add("hidden");
+    });
+  });
+  }
+  function openScheduleJalaliCalendar(input){
+  const wrapper = input.closest(".schedule-row");
+  const iso = wrapper.querySelector(".row-date").value || todayISO();
+  const parts = iso.split("-").map(Number);
+
+  const jalaliDate = jalaali.toJalaali(
+    parts[0],parts[1],parts[2]
+  );
+
+  scheduleCalendarYear = jalaliDate.jy;
+  scheduleCalendarMonth = jalaliDate.jm;
+  activeScheduleCalendar = wrapper.querySelector(".schedule-jalali-calendar");
+
+  renderScheduleJalaliCalendar();
+  activeScheduleCalendar.classList.remove("hidden");
+}
+
+function renderScheduleJalaliCalendar(){
+  const calendar = activeScheduleCalendar;
+  const year = scheduleCalendarYear;
+  const month = scheduleCalendarMonth;
+
+  const firstDay = jalaali.toGregorian(year,month,1);
+  const weekDay = new Date(
+    firstDay.gy,firstDay.gm-1,firstDay.gd
+  ).getDay();
+
+  const offset = (weekDay+1)%7;
+  const days = jalaali.jalaaliMonthLength(year,month);
+
+  let html = `
+    <div style="padding:12px;border:1px solid #d5d0c3;border-radius:10px;margin-top:8px;background:#f4f1e8;color:#333">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button type="button" class="schedule-cal-prev">ماه قبل</button>
+        <strong>${paymentMonthNames[month-1]} ${numberFa(year)}</strong>
+        <button type="button" class="schedule-cal-next">ماه بعد</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">
+        ${["ش","ی","د","س","چ","پ","ج"].map(x=>`<strong>${x}</strong>`).join("")}
+  `;
+
+  for(let i=0;i<offset;i++){
+    html += `<span></span>`;
+  }
+
+  for(let day=1;day<=days;day++){
+    html += `
+      <button type="button" data-schedule-day="${day}"
+        style="padding:8px 2px;border:1px solid #596d43;border-radius:6px;background:#596d43;color:white;font-weight:bold">
+        ${numberFa(day)}
+      </button>
+    `;
+  }
+
+  html += `</div></div>`;
+  calendar.innerHTML = html;
+
+  calendar.querySelector(".schedule-cal-prev").addEventListener("click",()=>{
+    scheduleCalendarMonth--;
+    if(scheduleCalendarMonth<1){
+      scheduleCalendarMonth=12;
+      scheduleCalendarYear--;
+    }
+    renderScheduleJalaliCalendar();
+  });
+
+  calendar.querySelector(".schedule-cal-next").addEventListener("click",()=>{
+    scheduleCalendarMonth++;
+    if(scheduleCalendarMonth>12){
+      scheduleCalendarMonth=1;
+      scheduleCalendarYear++;
+    }
+    renderScheduleJalaliCalendar();
+  });
+
+  calendar.querySelectorAll("[data-schedule-day]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const day = Number(button.dataset.scheduleDay);
+
+      const gregorian = jalaali.toGregorian(
+        scheduleCalendarYear,
+        scheduleCalendarMonth,
+        day
+      );
+
+      const iso = [
+        gregorian.gy,
+        String(gregorian.gm).padStart(2,"0"),
+        String(gregorian.gd).padStart(2,"0")
+      ].join("-");
+
+      const wrapper = calendar.closest(".schedule-row");
+
+      wrapper.querySelector(".row-date").value = iso;
+
+      wrapper.querySelector(".row-date-jalali").value =
+        String(scheduleCalendarYear).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]) + "/" +
+        numberFa(scheduleCalendarMonth).padStart(2,"۰") + "/" +
+        numberFa(day).padStart(2,"۰");
+
+      calendar.classList.add("hidden");
+    });
+  });
+    }
+function formatDate(date){
+  if(!date) return "—";
+
+  const parts = String(date).split("-");
+  if(parts.length !== 3) return date;
+
+  const d = new Date(
+    Number(parts[0]),
+    Number(parts[1])-1,
+    Number(parts[2])
+  );
+
+  if(Number.isNaN(d.getTime())) return date;
+
+  return new Intl.DateTimeFormat("fa-IR").format(d);
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[char]));
+}
+
+function showMessage(id,message,color){
+  el(id).textContent = message || "";
+  el(id).style.color = color || "#68784f";
+}
+
+function getCustomer(customerId){
+  return customersCache.find(c => c.id === customerId);
+}
+
+function getSale(saleId){
+  return salesCache.find(s => s.id === saleId);
+}
+
+function getContractSchedule(contractId){
+  return scheduleCache
+    .filter(x => x.contract_id === contractId)
+    .sort((a,b) => Number(a.installment_number)-Number(b.installment_number));
+}
+
+function getContractPayments(contractId){
+  return paymentsCache.filter(p => p.contract_id === contractId);
+}
+
+function getContractPaid(contract){
+  return Number(contract.initial_paid_amount || 0) +
+    getContractPayments(contract.id).reduce(
+      (sum,p) => sum + Number(p.amount || 0),0
+    );
+}
+
+function getContractRemaining(contract){
+  return Math.max(
+    0,
+    Number(contract.total_amount || 0) - getContractPaid(contract)
+  );
+}
+
+function getInstallmentPaid(installmentId){
+  return allocationsCache
+    .filter(a => a.installment_id === installmentId)
+    .reduce((sum,a) => sum + Number(a.amount || 0),0);
+}
+
+function getInstallmentRemaining(installment){
+  return Math.max(
+    0,
+    Number(installment.amount || 0) -
+    getInstallmentPaid(installment.id)
+  );
+}
+
+function getInstallmentStatus(installment){
+  const paid = getInstallmentPaid(installment.id);
+  const remaining = getInstallmentRemaining(installment);
+
+  if(remaining <= 0) return "paid";
+  if(paid > 0) return "partial";
+
+  if(installment.due_date < todayISO()) return "overdue";
+
+  return "unpaid";
+}
+
+function statusLabel(status){
+  const labels = {
+    paid:"تسویه‌شده",
+    partial:"پرداخت جزئی",
+    overdue:"معوق",
+    unpaid:"پرداخت‌نشده"
+  };
+  return labels[status] || status;
+}
+
+function statusClass(status){
+  const classes = {
+    paid:"status-paid",
+    partial:"status-partial",
+    overdue:"status-overdue",
+    unpaid:"status-unpaid"
+  };
+  return classes[status] || "";
+}
+
+function getContractOverdue(contract){
+  return getContractSchedule(contract.id).reduce((sum,item) => {
+    if(item.due_date < todayISO()){
+      return sum + getInstallmentRemaining(item);
+    }
+    return sum;
+  },0);
+}
+
+function getNextInstallment(contract){
+  return getContractSchedule(contract.id)
+    .filter(item => getInstallmentRemaining(item) > 0)
+    .sort((a,b) => a.due_date.localeCompare(b.due_date))[0] || null;
+}
+
+/* دریافت اطلاعات از دیتابیس */
+
+async function loadData(){
+  el("contractList").textContent = "در حال دریافت اطلاعات...";
+  el("installmentTablesWrap")?.classList.add("hidden");
+  showMessage("pageMessage","");
+
+  try{
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    if(!sessionData.session){
+      el("contractList").textContent =
+        "لطفاً ابتدا وارد حساب کاربری شو.";
+      return;
+    }
+
+    currentUserId = sessionData.session.user.id;
+
+    const {data:contracts,error:contractsError} = await db
+      .from("installment_contracts")
+      .select(`
+        id,user_id,customer_id,sale_id,total_amount,
+        initial_paid_amount,installment_count,start_date,
+        next_due_date,notes,status,created_at
+      `)
+      .eq("user_id",currentUserId)
+      .order("created_at",{ascending:false});
+
+    if(contractsError) throw contractsError;
+    contractsCache = contracts || [];
+
+    const customerIds = [...new Set(
+      contractsCache.map(c => c.customer_id).filter(Boolean)
+    )];
+
+    const saleIds = [...new Set(
+      contractsCache.map(c => c.sale_id).filter(Boolean)
+    )];
+
+    customersCache = [];
+    salesCache = [];
+    accountsCache = [];
+    scheduleCache = [];
+    paymentsCache = [];
+    allocationsCache = [];
+
+    if(customerIds.length){
+      const {data,error} = await db
+        .from("customers")
+        .select("id,full_name,phone")
+        .in("id",customerIds);
+
+      if(error) throw error;
+      customersCache = data || [];
+    }
+
+    if(saleIds.length){
+      const {data,error} = await db
+        .from("sales")
+        .select("id,sale_number,sale_date,total_amount,paid_amount,status")
+        .in("id",saleIds);
+
+      if(error) throw error;
+      salesCache = data || [];
+    }
+
+    const {data:accounts,error:accountsError} = await db
+      .from("cash_accounts")
+      .select("id,name,account_type,is_active")
+      .eq("user_id",currentUserId)
+      .eq("is_active",true)
+      .order("name");
+
+    if(accountsError) throw accountsError;
+    accountsCache = accounts || [];
+
+    const contractIds = contractsCache.map(c => c.id);
+
+    if(contractIds.length){
+      const {data:schedules,error:scheduleError} = await db
+        .from("installment_schedule")
+        .select("id,user_id,contract_id,installment_number,due_date,amount")
+        .in("contract_id",contractIds)
+        .order("installment_number");
+
+      if(scheduleError) throw scheduleError;
+      scheduleCache = schedules || [];
+
+      const {data:payments,error:paymentsError} = await db
+        .from("installment_payments")
+        .select("id,contract_id,amount,paid_at,payment_method,notes,account_id")
+        .in("contract_id",contractIds);
+
+      if(paymentsError) throw paymentsError;
+      paymentsCache = payments || [];
+
+      const paymentIds = paymentsCache.map(p => p.id);
+
+      if(paymentIds.length){
+        const {data:allocations,error:allocationsError} = await db
+          .from("installment_payment_allocations")
+          .select("id,installment_payment_id,installment_id,amount")
+          .in("installment_payment_id",paymentIds);
+
+        if(allocationsError) throw allocationsError;
+        allocationsCache = allocations || [];
+      }
+    }
+
+    renderDashboard();
+    renderContracts();
+
+    showMessage(
+      "pageMessage",
+      "اطلاعات با موفقیت به‌روزرسانی شد.",
+      "#388e3c"
+    );
+
+  }catch(error){
+    console.error(error);
+    el("contractList").textContent =
+      "خطا در دریافت اطلاعات: " + error.message;
+  }
+}
+
+/* داشبورد */
+
+function renderDashboard(){
+  const active = contractsCache.filter(c => c.status === "active");
+
+  const remaining = active.reduce(
+    (sum,c) => sum + getContractRemaining(c),0
+  );
+
+  const overdue = active.reduce(
+    (sum,c) => sum + getContractOverdue(c),0
+  );
+
+  const todayAmount = active.reduce((sum,c) => {
+    return sum + getContractSchedule(c.id)
+      .filter(item =>
+        item.due_date === todayISO() &&
+        getInstallmentRemaining(item) > 0
+      )
+      .reduce((s,item) => s + getInstallmentRemaining(item),0);
+  },0);
+
+  el("activeCount").textContent = numberFa(active.length);
+  el("totalRemaining").textContent = money(remaining);
+  el("overdueTotal").textContent = money(overdue);
+  el("todayTotal").textContent = money(todayAmount);
+}
+
+/* نمایش قراردادها در دو جدول مجزا (تسویه نشده و تسویه شده) */
+
+function renderContracts(){
+  const query = el("contractSearch").value.trim().toLowerCase();
+  const wrap = el("installmentTablesWrap");
+  const unsettledBody = el("unsettledContractsBody");
+  const settledBody = el("settledContractsBody");
+
+  const matches = contractsCache.filter(contract => {
+    if(contract.status === "cancelled") return false;
+    const customer = getCustomer(contract.customer_id);
+    const sale = getSale(contract.sale_id);
+
+    const searchable = [
+      customer?.full_name,
+      customer?.phone,
+      sale?.sale_number
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  if(!matches.length){
+    wrap.classList.add("hidden");
+    unsettledBody.innerHTML = "";
+    settledBody.innerHTML = "";
+    el("contractList").className = "empty";
+    el("contractList").textContent = contractsCache.length
+      ? "قراردادی با این مشخصات پیدا نشد."
+      : "هنوز قرارداد اقساطی ثبت نشده است.";
+    return;
+  }
+
+  el("contractList").className = "hidden";
+  el("contractList").innerHTML = "";
+  wrap.classList.remove("hidden");
+
+  const unsettled = [];
+  const settled = [];
+
+  matches.forEach(contract => {
+    const remaining = getContractRemaining(contract);
+    if(contract.status !== "cancelled" && remaining <= 0){
+      settled.push(contract);
+    }else{
+      unsettled.push(contract);
+    }
+  });
+
+  el("unsettledContractsBadge").textContent = numberFa(unsettled.length) + " قرارداد";
+  el("settledContractsBadge").textContent = numberFa(settled.length) + " قرارداد";
+
+  function buildRows(list, isSettledGroup){
+    if(!list.length){
+      return `<tr><td colspan="11" class="empty">${
+        isSettledGroup
+          ? "قرارداد اقساطی تسویه شده‌ای وجود ندارد."
+          : "قرارداد اقساطی تسویه نشده‌ای وجود ندارد."
+      }</td></tr>`;
+    }
+
+    return list.map((contract, idx) => {
+      const customer = getCustomer(contract.customer_id);
+      const sale = getSale(contract.sale_id);
+
+      const remaining = getContractRemaining(contract);
+      const paid = getContractPaid(contract);
+      const overdue = getContractOverdue(contract);
+      const next = getNextInstallment(contract);
+      const schedule = getContractSchedule(contract.id);
+
+      const name = escapeHTML(customer?.full_name || "مشتری نامشخص");
+      const phone = escapeHTML(customer?.phone || "ثبت نشده");
+      const saleNumber = escapeHTML(sale?.sale_number || "بدون شماره");
+
+      let statusHtml = "";
+      if(contract.status === "cancelled"){
+        statusHtml = '<span class="badge">لغو شده</span>';
+      }else if(remaining <= 0 || contract.status === "paid"){
+        statusHtml = '<span class="badge green">تسویه کامل</span>';
+      }else{
+        statusHtml = '<span class="badge green">فعال</span>';
+      }
+      if(overdue > 0){
+        statusHtml += ' <span class="badge red">معوق</span>';
+      }
+      if(!schedule.length && contract.status === "active" && remaining > 0){
+        statusHtml += ' <span class="badge gold">بدون برنامه</span>';
+      }
+
+      const scheduleSummary =
+        numberFa(schedule.length) + " قسط" +
+        (next ? " | بعدی: " + formatDate(next.due_date) : "") +
+        (overdue ? ' | <span class="danger">معوق: ' + money(overdue) + "</span>" : "");
+
+      const actionsHtml = `
+        <div class="table-actions">
+          <button type="button" class="btn-light details-btn">مشاهده اقساط</button>
+          <button type="button" class="btn-blue share-reminder-btn">بله / روبیکا</button>
+          ${customer?.phone ? '<button type="button" class="btn-gold sms-reminder-btn">پیامک</button>' : ""}
+          ${contract.status === "active" && remaining > 0 ? '<button type="button" class="btn-blue schedule-btn">برنامه اقساط</button>' : ""}
+          ${contract.status === "active" && remaining > 0 && schedule.length ? '<button type="button" class="btn-gold payment-btn">دریافت وجه</button>' : ""}
+        </div>
+      `;
+
+      return `
+        <tr data-contract-id="${escapeHTML(contract.id)}">
+          <td>${numberFa(idx + 1)}</td>
+          <td><strong>${name}</strong></td>
+          <td>${phone}</td>
+          <td>${saleNumber}</td>
+          <td><strong>${money(contract.total_amount)}</strong></td>
+          <td>${money(contract.initial_paid_amount)}</td>
+          <td><span class="money">${money(paid)}</span></td>
+          <td><strong class="${remaining > 0 ? "danger" : "success"}">${money(remaining)}</strong></td>
+          <td>${scheduleSummary}</td>
+          <td>${statusHtml}</td>
+          <td>${actionsHtml}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  unsettledBody.innerHTML = buildRows(unsettled, false);
+  settledBody.innerHTML = buildRows(settled, true);
+
+  wrap.querySelectorAll("tbody tr[data-contract-id]").forEach(tr => {
+    const contractId = tr.dataset.contractId;
+    const contract = matches.find(c => String(c.id) === String(contractId));
+    if(!contract) return;
+
+    const detailsBtn = tr.querySelector(".details-btn");
+    if(detailsBtn){
+      detailsBtn.addEventListener("click", () => {
+        const nextRow = tr.nextElementSibling;
+        if(nextRow && nextRow.classList.contains("installment-detail-row")){
+          nextRow.remove();
+          return;
+        }
+        const detailTr = document.createElement("tr");
+        detailTr.className = "installment-detail-row";
+        const detailTd = document.createElement("td");
+        detailTd.colSpan = 11;
+        const panel = document.createElement("div");
+        panel.className = "detail-panel";
+        panel.style.marginTop = "0";
+        detailTd.appendChild(panel);
+        detailTr.appendChild(detailTd);
+        tr.after(detailTr);
+        renderContractDetails(contract, panel);
+      });
+    }
+
+    const scheduleBtn = tr.querySelector(".schedule-btn");
+    if(scheduleBtn){
+      scheduleBtn.addEventListener("click", () => openScheduleModal(contract));
+    }
+
+    const paymentBtn = tr.querySelector(".payment-btn");
+    if(paymentBtn){
+      paymentBtn.addEventListener("click", () => openPaymentModal(contract));
+    }
+
+    const shareBtn = tr.querySelector(".share-reminder-btn");
+    if(shareBtn){
+      shareBtn.addEventListener("click", () => shareInstallmentReminder(contract));
+    }
+
+    const smsBtn = tr.querySelector(".sms-reminder-btn");
+    if(smsBtn){
+      smsBtn.addEventListener("click", () => sendInstallmentSMS(contract));
+    }
+  });
+}
+
+function formatJalaliDate(date){
+  if(!date) return "—";
+
+  const parts = String(date).split("T")[0].split("-").map(Number);
+
+  if(parts.length !== 3 || !parts[0]) return "—";
+
+  const j = jalaali.toJalaali(parts[0],parts[1],parts[2]);
+
+  return String(j.jy).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]) + "/" +
+    numberFa(j.jm).padStart(2,"۰") + "/" +
+    numberFa(j.jd).padStart(2,"۰");
+  }
+
+/* جزئیات اقساط */
+
+function renderContractDetails(contract,panel){
+  const schedule = getContractSchedule(contract.id);
+
+  if(!schedule.length){
+    panel.innerHTML =
+      '<div class="empty">برای این قرارداد هنوز برنامه اقساط ثبت نشده است.</div>';
+    return;
+  }
+
+  panel.innerHTML = "<h3>فهرست اقساط</h3>";
+
+  schedule.forEach(item => {
+    const paid = getInstallmentPaid(item.id);
+    const remaining = getInstallmentRemaining(item);
+    const status = getInstallmentStatus(item);
+
+    const row = document.createElement("div");
+    row.className = "installment-row";
+
+    row.innerHTML = `
+      <div class="installment-head">
+        <span>قسط ${numberFa(item.installment_number)}</span>
+        <span class="installment-status ${statusClass(status)}">
+          ${statusLabel(status)}
+        </span>
+      </div>
+      <div class="installment-info">
+        تاریخ سررسید: ${formatJalaliDate(item.due_date)}<br>
+        مبلغ قسط: ${money(item.amount)}<br>
+        پرداخت‌شده: ${money(paid)}<br>
+        مانده قسط: <strong>${money(remaining)}</strong>
+      </div>
+    `;
+
+    panel.appendChild(row);
+  });
+
+  const payments = getContractPayments(contract.id);
+
+  const title = document.createElement("h3");
+  title.textContent = "سوابق دریافت وجه";
+  panel.appendChild(title);
+
+  if(!payments.length){
+    const empty = document.createElement("div");
+    empty.className = "muted";
+    empty.textContent = "هنوز پرداختی برای این قرارداد ثبت نشده است.";
+    panel.appendChild(empty);
+  }else{
+    const history = document.createElement("div");
+    history.style.cssText =
+      "display:grid;gap:10px;margin-top:12px";
+
+    payments.slice().sort((a,b) =>
+      (b.paid_at || "").localeCompare(a.paid_at || "")
+    ).forEach((payment,index) => {
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        background:#faf8f1;
+        border:1px solid #e5e1d5;
+        border-right:4px solid #68784f;
+        border-radius:12px;
+        padding:12px 14px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        box-shadow:0 2px 6px rgba(0,0,0,.04);
+      `;
+
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="
+            width:36px;
+            height:36px;
+            border-radius:10px;
+            background:#e9eddf;
+            color:#596d43;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:18px;
+          ">✓</div>
+
+          <div>
+            <div style="font-size:13px;font-weight:bold;color:#424638">
+              دریافت شماره ${numberFa(index+1)}
+            </div>
+            <div style="font-size:12px;color:#777;margin-top:5px">
+              ${formatJalaliDate(payment.paid_at)}
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:left;white-space:nowrap">
+          <div style="font-size:14px;font-weight:bold;color:#596d43">
+            ${money(payment.amount)}
+          </div>
+          <div style="font-size:11px;color:#888;margin-top:4px">
+            دریافت شده
+          </div>
+        </div>
+      `;
+
+      history.appendChild(card);
+    });
+
+    panel.appendChild(history);
+  }
+}
+
+/* ساخت و ارسال پیام یادآوری اقساط */
+
+function buildInstallmentMessage(contract){
+  const customer = getCustomer(contract.customer_id);
+  const sale = getSale(contract.sale_id);
+
+  const paid = getContractPaid(contract);
+  const remaining = getContractRemaining(contract);
+  const overdue = getContractOverdue(contract);
+  const next = getNextInstallment(contract);
+
+let message =
+  "ماه‌سو | یادآوری قسط\n" +
+  "مشتری: " + (customer?.full_name || "مشتری عزیز") + "\n" +
+  "مبلغ قسط: " + numberFa(next ? next.amount : 0) + " تومان\n" +
+  "پرداخت‌شده: " + numberFa(paid) + " تومان\n" +
+  "مانده حساب: " + numberFa(remaining) + " تومان";
+
+if (next) {
+  message += "\nسررسید: " + formatDate(next.due_date);
+}
+
+message += "\nبا تشکر | پوشاک ماه‌سو 🌿";
+
+return message;
+
+}
+function buildPaymentReceiptMessage(contract, receivedAmount, paidAt){
+  const customer = getCustomer(contract.customer_id);
+  const totalPaid = getContractPaid(contract);
+  const remaining = getContractRemaining(contract);
+
+  const parts = String(paidAt).split("-").map(Number);
+  const jalali = jalaali.toJalaali(
+    parts[0], parts[1], parts[2]
+  );
+
+  const jalaliDate =
+    numberFa(jalali.jy) + "/" +
+    numberFa(jalali.jm).padStart(2,"۰") + "/" +
+    numberFa(jalali.jd).padStart(2,"۰");
+
+  return (
+    "ماه‌سو | تأیید دریافت وجه\n" +
+    "مشتری: " + (customer?.full_name || "مشتری عزیز") + "\n" +
+    "مبلغ دریافتی جدید: " + numberFa(receivedAmount) + " تومان\n" +
+    "مجموع پرداختی تاکنون: " + numberFa(totalPaid) + " تومان\n" +
+    "مانده بدهی قرارداد: " + numberFa(remaining) + " تومان\n" +
+    "تاریخ دریافت: " + jalaliDate + "\n" +
+    "با تشکر از خرید شما | پوشاک ماه‌سو 🌿"
+  );
+  }
+  function openPaymentReceipt(contract, receivedAmount, paidAt){
+  const customer = getCustomer(contract.customer_id);
+
+  currentReceiptContract = contract;
+  currentReceiptPhone = String(customer?.phone || "")
+    .replace(/[^\d+]/g,"");
+
+  el("paymentReceiptText").value =
+    buildPaymentReceiptMessage(
+      contract,
+      receivedAmount,
+      paidAt
+    );
+
+  el("paymentReceiptModal").classList.remove("hidden");
+}
+
+function closePaymentReceipt(){
+  el("paymentReceiptModal").classList.add("hidden");
+  currentReceiptContract = null;
+  currentReceiptPhone = "";
+}
+
+function sendPaymentReceiptSMS(){
+  const message = el("paymentReceiptText").value.trim();
+
+  if(!currentReceiptPhone){
+    showMessage(
+      "pageMessage",
+      "شماره تلفن مشتری ثبت نشده است.",
+      "#b83d35"
+    );
+    return;
+  }
+
+  window.location.href =
+    "sms:" + currentReceiptPhone +
+    "?body=" + encodeURIComponent(message);
+}
+
+async function sharePaymentReceipt(){
+  const message = el("paymentReceiptText").value.trim();
+
+  if(!navigator.share){
+    showMessage(
+      "pageMessage",
+      "اشتراک‌گذاری گوشی در این مرورگر پشتیبانی نمی‌شود.",
+      "#b83d35"
+    );
+    return;
+  }
+
+  try{
+    await navigator.share({
+      title:"تأیید دریافت وجه | پوشاک ماه‌سو",
+      text:message
+    });
+  }catch(error){
+    if(error.name !== "AbortError"){
+      console.error(error);
+      showMessage(
+        "pageMessage",
+        "اشتراک‌گذاری انجام نشد.",
+        "#b83d35"
+      );
+    }
+  }
+}
+async function shareInstallmentReminder(contract){
+  const message = buildInstallmentMessage(contract);
+
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title:"یادآوری اقساط پوشاک ماه‌سو",
+        text:message
+      });
+    }catch(error){
+      if(error.name !== "AbortError"){
+        console.error(error);
+        showMessage(
+          "pageMessage",
+          "اشتراک‌گذاری انجام نشد. در صورت نیاز از دکمه پیامک استفاده کن.",
+          "#b83d35"
+        );
+      }
+    }
+  }else{
+    showMessage(
+      "pageMessage",
+      "اشتراک‌گذاری گوشی در این مرورگر پشتیبانی نمی‌شود. از دکمه پیامک استفاده کن.",
+      "#b83d35"
+    );
+  }
+}
+
+function sendInstallmentSMS(contract){
+  const customer = getCustomer(contract.customer_id);
+  const phone = String(customer?.phone || "").replace(/[^\d+]/g,"");
+
+  if(!phone){
+    showMessage(
+      "pageMessage",
+      "شماره تماس این مشتری ثبت نشده است.",
+      "#b83d35"
+    );
+    return;
+  }
+
+  const message = buildInstallmentMessage(contract);
+
+  const smsURL =
+    "sms:" + phone + "?body=" + encodeURIComponent(message);
+
+  window.location.href = smsURL;
+  }
+/* برنامه اقساط */
+
+function openScheduleModal(contract){
+  if(contract.status !== "active"){
+    return;
+  }
+
+  currentScheduleContract = contract;
+
+  const expected = Math.max(
+    0,
+    Number(contract.total_amount || 0) -
+    Number(contract.initial_paid_amount || 0)
+  );
+
+  el("scheduleContractInfo").textContent =
+    "مشتری: " +
+    (getCustomer(contract.customer_id)?.full_name || "نامشخص");
+
+  el("scheduleExpected").textContent = money(expected);
+  el("scheduleRows").innerHTML = "";
+  showMessage("scheduleMessage","");
+
+  const existing = getContractSchedule(contract.id);
+
+  if(existing.length){
+    existing.forEach(item => addScheduleRow(item));
+  }else{
+    addScheduleRow();
+  }
+
+  updateScheduleSum();
+  el("scheduleModal").classList.remove("hidden");
+}
+
+function addScheduleRow(item = null){
+  const wrapper = document.createElement("div");
+  wrapper.className = "schedule-row";
+
+  const installmentNumber = item
+    ? item.installment_number
+    : el("scheduleRows").children.length + 1;
+
+  const paid = item ? getInstallmentPaid(item.id) : 0;
+
+  wrapper.dataset.id = item?.id || "";
+  wrapper.dataset.paid = paid;
+
+  wrapper.innerHTML = `
+    <div class="schedule-row-top">
+      <span>قسط ${numberFa(installmentNumber)}</span>
+      <button type="button" class="btn-red btn-small remove-row">
+        حذف قسط
+      </button>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>تاریخ سررسید</label>
+<input class="row-date" type="hidden"
+  value="${item?.due_date || ""}">
+<input class="row-date-jalali" type="text"
+  readonly
+  placeholder="انتخاب تاریخ شمسی"
+  onclick="openScheduleJalaliCalendar(this)">
+<div class="schedule-jalali-calendar hidden"></div>
+      </div>
+      <div>
+        <label>مبلغ قسط (تومان)</label>
+        <input class="row-amount" type="text"
+  inputmode="numeric"
+  autocomplete="off"
+  data-min="${paid}"
+  value="${item ? Number(item.amount).toLocaleString("en-US") : ""}"
+  placeholder="مبلغ قسط">
+      </div>
+    </div>
+    ${
+      paid > 0
+        ? '<div class="muted">پرداخت‌شده این قسط: ' + money(paid) +
+          ' | مبلغ قسط نمی‌تواند از این مقدار کمتر شود.</div>'
+        : ""
+    }
+  `;
+  if(item?.due_date){
+    const parts = item.due_date.split("-").map(Number);
+
+    const jalaliDate = jalaali.toJalaali(
+      parts[0],parts[1],parts[2]
+    );
+
+    wrapper.querySelector(".row-date-jalali").value =
+      String(jalaliDate.jy).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]) + "/" +
+      numberFa(jalaliDate.jm).padStart(2,"۰") + "/" +
+      numberFa(jalaliDate.jd).padStart(2,"۰");
+  }
+  wrapper.querySelector(".remove-row").addEventListener("click",() => {
+    if(paid > 0){
+      showMessage(
+        "scheduleMessage",
+        "این قسط پرداخت دارد و حذف آن مجاز نیست.",
+        "#b83d35"
+      );
+      return;
+    }
+
+    wrapper.remove();
+    renumberScheduleRows();
+    updateScheduleSum();
+  });
+
+
+
+wrapper.querySelector(".row-amount").addEventListener("input",function(){
+  formatScheduleAmountInput(this);
+});
+
+  el("scheduleRows").appendChild(wrapper);
+  renumberScheduleRows();
+}
+
+function renumberScheduleRows(){
+  [...el("scheduleRows").children].forEach((row,index) => {
+    row.querySelector(".schedule-row-top span").textContent =
+      "قسط " + numberFa(index+1);
+  });
+}
+function formatScheduleAmountInput(input){
+  const original = input.value;
+  const cursor = input.selectionStart ?? original.length;
+
+  const digitsBefore = original.slice(0,cursor)
+    .replace(/[^\d۰-۹٠-٩]/g,"").length;
+
+  const digits = original
+    .replace(/[^\d۰-۹٠-٩]/g,"")
+    .replace(/[۰-۹]/g,d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g,d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+
+  const formatted = digits
+    ? Number(digits).toLocaleString("en-US")
+    : "";
+
+  input.value = formatted;
+
+  let position = 0;
+  let count = 0;
+
+  while(position < formatted.length && count < digitsBefore){
+    if(/\d/.test(formatted[position])) count++;
+    position++;
+  }
+
+  input.setSelectionRange(position,position);
+  updateScheduleSum();
+  }
+function updateScheduleSum(){
+  const sum = [...el("scheduleRows").children].reduce((total,row) => {
+    const value = row.querySelector(".row-amount").value;
+    const amount = Number(value.replace(/[^\d]/g,"") || 0);
+    return total + amount;
+  },0);
+
+  const expected = Math.max(
+    0,
+    Number(currentScheduleContract?.total_amount || 0) -
+    Number(currentScheduleContract?.initial_paid_amount || 0)
+  );
+
+  el("scheduleSumInfo").textContent =
+    "مجموع برنامه: " + money(sum) +
+    " | اختلاف با مانده قرارداد: " + money(Math.abs(expected-sum));
+
+  el("scheduleSumInfo").style.color =
+    sum === expected ? "#388e3c" : "#b83d35";
+      }
+
+async function saveSchedule(){
+  if(!currentScheduleContract) return;
+
+  const rows = [...el("scheduleRows").children];
+
+  if(!rows.length){
+    showMessage("scheduleMessage","حداقل یک قسط باید ثبت شود.","#b83d35");
+    return;
+  }
+
+  const installments = [];
+
+  for(let i=0;i<rows.length;i++){
+    const row = rows[i];
+
+    const dueDate = row.querySelector(".row-date").value;
+    const amount = Number(
+  row.querySelector(".row-amount").value.replace(/[^\d]/g,"") || 0
+);
+    const paid = Number(row.dataset.paid || 0);
+
+    if(!dueDate || amount <= 0 || !Number.isInteger(amount)){
+      showMessage(
+        "scheduleMessage",
+        "تاریخ و مبلغ تمام اقساط را به‌درستی وارد کن.",
+        "#b83d35"
+      );
+      return;
+    }
+
+    if(amount < paid){
+      showMessage(
+        "scheduleMessage",
+        "مبلغ قسط نمی‌تواند از مبلغ پرداخت‌شده آن کمتر باشد.",
+        "#b83d35"
+      );
+      return;
+    }
+
+    installments.push({
+      id:row.dataset.id || null,
+      installment_number:i+1,
+      due_date:dueDate,
+      amount:amount
+    });
+  }
+
+  const expected = Math.max(
+    0,
+    Number(currentScheduleContract.total_amount || 0) -
+    Number(currentScheduleContract.initial_paid_amount || 0)
+  );
+
+  const sum = installments.reduce((s,x) => s+x.amount,0);
+
+  if(sum !== expected){
+    showMessage(
+      "scheduleMessage",
+      "مجموع اقساط باید دقیقاً برابر مانده قرارداد باشد. مانده: " +
+      money(expected) + " | مجموع برنامه: " + money(sum),
+      "#b83d35"
+    );
+    return;
+  }
+
+  const button = el("saveScheduleBtn");
+  button.disabled = true;
+  button.textContent = "در حال ذخیره...";
+
+  try{
+    const {data,error} = await db.rpc("save_installment_schedule",{
+      p_contract_id:currentScheduleContract.id,
+      p_installments:installments
+    });
+
+    if(error) throw error;
+
+    if(data && data.success === false){
+      throw new Error(data.message || "ذخیره برنامه انجام نشد.");
+    }
+
+    el("scheduleModal").classList.add("hidden");
+    currentScheduleContract = null;
+
+    await loadData();
+
+    showMessage("pageMessage","برنامه اقساط با موفقیت ذخیره شد.","#388e3c");
+
+  }catch(error){
+    console.error(error);
+    showMessage(
+      "scheduleMessage",
+      "خطا در ذخیره برنامه: " + error.message,
+      "#b83d35"
+    );
+  }finally{
+    button.disabled = false;
+    button.textContent = "ذخیره برنامه اقساط";
+  }
+}
+
+/* دریافت وجه و تخصیص به اقساط */
+
+function openPaymentModal(contract){
+  currentPaymentContract = contract;
+
+  if(!accountsCache.length){
+    showMessage(
+      "pageMessage",
+      "هیچ حساب فعال برای دریافت وجه وجود ندارد. ابتدا حساب صندوق یا بانکی را فعال کن.",
+      "#b83d35"
+    );
+    return;
+  }
+
+  const schedule = getContractSchedule(contract.id)
+    .filter(item => getInstallmentRemaining(item) > 0);
+
+  if(!schedule.length){
+    showMessage(
+      "pageMessage",
+      "قسط پرداخت‌نشده‌ای برای این قرارداد وجود ندارد.",
+      "#b83d35"
+    );
+    return;
+  }
+
+  el("paymentContractInfo").textContent =
+    "مشتری: " +
+    (getCustomer(contract.customer_id)?.full_name || "نامشخص") +
+    " | مانده قرارداد: " + money(getContractRemaining(contract));
+
+  el("paymentAccount").innerHTML = "";
+
+  accountsCache.forEach(account => {
+    const option = document.createElement("option");
+    option.value = account.id;
+    option.textContent = account.name;
+    el("paymentAccount").appendChild(option);
+  });
+
+  el("paymentAmount").value = "";
+  el("paymentDate").value = todayISO();
+  const todayParts = todayISO().split("-").map(Number);
+
+const todayJalali = jalaali.toJalaali(
+  todayParts[0],
+  todayParts[1],
+  todayParts[2]
+);
+
+el("paymentDateJalali").value =
+  numberFa(todayJalali.jy) + "/" +
+  numberFa(todayJalali.jm).padStart(2,"۰") + "/" +
+  numberFa(todayJalali.jd).padStart(2,"۰");
+  el("paymentMethod").value = "cash";
+  el("paymentNotes").value = "";
+
+  el("allocationRows").innerHTML = "";
+
+  schedule.forEach(item => {
+    const remaining = getInstallmentRemaining(item);
+
+    const row = document.createElement("div");
+    row.className = "allocation-row";
+    row.dataset.installmentId = item.id;
+    row.dataset.remaining = remaining;
+
+    row.innerHTML = `
+      <div class="allocation-name">
+        قسط ${numberFa(item.installment_number)}
+        <br>
+        سررسید: ${formatDate(item.due_date)}
+        <br>
+        مانده: ${money(remaining)}
+      </div>
+      <input type="text"
+  inputmode="numeric"
+  autocomplete="off"
+  class="allocation-input"
+  placeholder="مبلغ تخصیص">
+    `;
+
+    row.querySelector("input").addEventListener("input",function(){
+  formatAllocationInput(this);
+});
+    el("allocationRows").appendChild(row);
+  });
+
+  showMessage("paymentMessage","");
+  updateAllocationSum();
+
+  el("paymentModal").classList.remove("hidden");
+}
+function formatPaymentAmountInput(){
+  const input = el("paymentAmount");
+  const oldValue = input.value;
+  const oldPosition = input.selectionStart;
+
+  const digitsBefore = oldValue
+    .slice(0, oldPosition)
+    .replace(/[^\d]/g, "").length;
+
+  const digits = oldValue.replace(/[^\d]/g, "");
+
+  const formatted = digits
+    ? Number(digits).toLocaleString("en-US")
+    : "";
+
+  input.value = formatted;
+
+  let position = 0;
+  let count = 0;
+
+  while(position < formatted.length && count < digitsBefore){
+    if(/\d/.test(formatted[position])) count++;
+    position++;
+  }
+
+  input.setSelectionRange(position, position);
+  updateAllocationSum();
+  }
+  function formatAllocationInput(input){
+  const oldValue = input.value;
+  const oldPosition = input.selectionStart;
+
+  const digitsBefore = oldValue
+    .slice(0, oldPosition)
+    .replace(/[^\d۰-۹٠-٩]/g, "").length;
+
+  const digits = oldValue
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[^\d]/g, "");
+
+  const formatted = digits
+    ? Number(digits).toLocaleString("en-US")
+    : "";
+
+  input.value = formatted;
+
+  let position = 0;
+  let count = 0;
+
+  while(position < formatted.length && count < digitsBefore){
+    if(/\d/.test(formatted[position])) count++;
+    position++;
+  }
+
+  input.setSelectionRange(position, position);
+  updateAllocationSum();
+  }
+function updateAllocationSum(){
+const paymentAmount = Number(
+  el("paymentAmount").value.replace(/[^\d]/g,"") || 0
+);
+
+  const sum = [...el("allocationRows").querySelectorAll(".allocation-input")]
+    .reduce((total,input) => total + Number(input.value || 0),0);
+
+  el("allocationPaymentTotal").textContent = money(paymentAmount);
+  el("allocationSum").textContent = money(sum);
+
+  const difference = paymentAmount-sum;
+
+  if(difference === 0 && paymentAmount > 0){
+    showMessage("allocationDifference","مبلغ تخصیص کامل است.","#388e3c");
+  }else if(difference > 0){
+    showMessage(
+      "allocationDifference",
+      "هنوز " + money(difference) + " تخصیص داده نشده است.",
+      "#b83d35"
+    );
+  }else if(difference < 0){
+    showMessage(
+      "allocationDifference",
+      "مبلغ تخصیص از دریافتی بیشتر است.",
+      "#b83d35"
+    );
+  }else{
+    showMessage("allocationDifference","مبلغ پرداختی را وارد کن.","#777");
+  }
+}
+
+async function submitPayment(){
+  if(!currentPaymentContract) return;
+
+  const amount = Number(   el("paymentAmount").value.replace(/[^\d]/g,"") || 0 );
+  const accountId = el("paymentAccount").value;
+  const paidAt = el("paymentDate").value;
+  const method = el("paymentMethod").value;
+  const notes = el("paymentNotes").value.trim();
+
+  if(!Number.isInteger(amount) || amount <= 0){
+    showMessage("paymentMessage","مبلغ دریافتی باید عدد صحیح و بیشتر از صفر باشد.","#b83d35");
+    return;
+  }
+
+  if(amount > getContractRemaining(currentPaymentContract)){
+    showMessage("paymentMessage","مبلغ دریافتی از مانده قرارداد بیشتر است.","#b83d35");
+    return;
+  }
+
+  if(!accountId || !paidAt){
+    showMessage("paymentMessage","حساب دریافت و تاریخ پرداخت را مشخص کن.","#b83d35");
+    return;
+  }
+
+  const allocations = [];
+
+  for(const row of el("allocationRows").children){
+    const input = row.querySelector(".allocation-input");
+    const allocationAmount = Number(
+  input.value.replace(/[^\d]/g,"") || 0
+);
+
+    if(allocationAmount < 0 || !Number.isInteger(allocationAmount)){
+      showMessage("paymentMessage","مبلغ تخصیص باید عدد صحیح و نامنفی باشد.","#b83d35");
+      return;
+    }
+
+    if(allocationAmount > Number(row.dataset.remaining)){
+      showMessage("paymentMessage","مبلغ تخصیص به یک قسط از مانده آن بیشتر است.","#b83d35");
+      return;
+    }
+
+    if(allocationAmount > 0){
+      allocations.push({
+        installment_id:row.dataset.installmentId,
+        amount:allocationAmount
+      });
+    }
+  }
+
+  const allocationSum = allocations.reduce((s,x) => s+x.amount,0);
+
+  if(allocationSum !== amount){
+    showMessage(
+      "paymentMessage",
+      "مجموع تخصیص‌ها باید دقیقاً برابر مبلغ دریافتی باشد.",
+      "#b83d35"
+    );
+    return;
+  }
+
+  if(!allocations.length){
+    showMessage("paymentMessage","مبلغ را به حداقل یک قسط تخصیص بده.","#b83d35");
+    return;
+  }
+
+  const button = el("submitPaymentBtn");
+  button.disabled = true;
+  button.textContent = "در حال ثبت...";
+
+  try{
+    const {data,error} = await db.rpc("receive_installment_payment",{
+      p_contract_id:currentPaymentContract.id,
+      p_account_id:accountId,
+      p_amount:amount,
+      p_paid_at:paidAt,
+      p_payment_method:method,
+      p_notes:notes || null,
+      p_allocations:allocations
+    });
+
+    if(error) throw error;
+
+    if(data && data.success === false){
+      throw new Error(data.message || "ثبت دریافت وجه انجام نشد.");
+    }
+
+        const receiptContractId = currentPaymentContract.id;
+    const receiptAmount = amount;
+    const receiptPaidAt = paidAt;
+
+    el("paymentModal").classList.add("hidden");
+    currentPaymentContract = null;
+
+    await loadData();
+
+    const updatedContract = contractsCache.find(
+      c => c.id === receiptContractId
+    );
+
+    if(!updatedContract){
+      showMessage(
+        "pageMessage",
+        "پرداخت ثبت شد، اما اطلاعات قرارداد برای نمایش رسید پیدا نشد.",
+        "#b83d35"
+      );
+      return;
+    }
+
+    openPaymentReceipt(
+      updatedContract,
+      receiptAmount,
+      receiptPaidAt
+    );
+
+    showMessage(
+      "pageMessage",
+      "دریافت وجه با موفقیت ثبت شد.",
+      "#388e3c"
+    );
+
+  }catch(error){
+    console.error(error);
+    showMessage(
+      "paymentMessage",
+      "خطا در ثبت دریافت: " + error.message,
+      "#b83d35"
+    );
+  }finally{
+    button.disabled = false;
+    button.textContent = "ثبت دریافت وجه";
+  }
+}
+
+/* رویدادها */
+
+el("refreshBtn").addEventListener("click",loadData);
+el("paymentAmount").addEventListener("input",formatPaymentAmountInput);
+el("contractSearch").addEventListener("input",renderContracts);
+
+el("addScheduleRowBtn").addEventListener("click",() => {
+  addScheduleRow();
+  updateScheduleSum();
+});
+
+el("saveScheduleBtn").addEventListener("click",saveSchedule);
+
+el("closeScheduleBtn").addEventListener("click",() => {
+  el("scheduleModal").classList.add("hidden");
+  currentScheduleContract = null;
+});
+
+el("paymentAmount").addEventListener("input",updateAllocationSum);
+
+el("submitPaymentBtn").addEventListener("click",submitPayment);
+el("sendReceiptSMSBtn").addEventListener(
+  "click",
+  sendPaymentReceiptSMS
+);
+
+el("shareReceiptBtn").addEventListener(
+  "click",
+  sharePaymentReceipt
+);
+
+el("closeReceiptBtn").addEventListener(
+  "click",
+  closePaymentReceipt
+);
+el("closePaymentBtn").addEventListener("click",() => {
+  el("paymentModal").classList.add("hidden");
+  currentPaymentContract = null;
+});
+
+loadData();
+</script>
+
+<script src="js/installments-fix.js?v=5"></script>
+<script src="js/calendar.js?v=7"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

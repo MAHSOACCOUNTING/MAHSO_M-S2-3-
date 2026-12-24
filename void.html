@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ابطال فاکتور | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#302f29;font:12px Tahoma,sans-serif;line-height:1.8}
+.card{background:#fffdf8;border:1px solid #e4ddce}
+.row{display:flex;gap:6px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 4px;border-bottom:1px solid #eee8dd;text-align:center;font-size:11px}
+th{background:#596d43;color:#fff}
+td input{margin:0 0 4px;padding:5px;font-size:11px}
+td button{margin:0;padding:6px 4px;font-size:11px}
+.pager{display:flex;align-items:center;gap:6px;margin-top:6px}
+.pager button{width:auto;flex:1;margin:0}
+input,button{width:100%;font:12px Tahoma;padding:8px;border-radius:9px;border:1px solid #d8d2c2;margin-top:5px}
+button{background:#596d43;color:#fff;border:0}
+button.red{background:#a7473d}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card" id="message">در حال دریافت...</div>
+<div id="out"></div>
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const say = t => document.getElementById('message').textContent = t;
+const PAGE = 5;
+
+async function section(kind, title) {
+  const sale = kind === 'sales';
+  const box = document.createElement('div');
+  box.className = 'card';
+  document.getElementById('out').appendChild(box);
+  let page = 0, rows = [];
+
+  const draw = () => {
+    const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+    page = Math.min(page, pages - 1);
+    box.innerHTML = `<b>${title}</b><table><thead><tr><th>شماره</th><th>مبلغ</th><th>تاریخ</th><th>ابطال</th></tr></thead><tbody></tbody></table>
+      <div class="pager"><button data-step="-1">قبلی</button><span></span><button data-step="1">بعدی</button></div>`;
+    const body = box.querySelector('tbody');
+    rows.slice(page * PAGE, page * PAGE + PAGE).forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td></td><td></td><td></td><td><input placeholder="دلیل"><button class="red">ابطال</button></td>';
+      const cells = tr.querySelectorAll('td');
+      cells[0].textContent = sale ? 'MH-S-' + r.sale_number : r.purchase_number;
+      cells[1].textContent = Number(r.total_amount).toLocaleString('fa-IR');
+      cells[2].textContent = new Date(r.posted_at).toLocaleDateString('fa-IR');
+      const button = tr.querySelector('button');
+      button.onclick = async () => {
+        if (!button.dataset.sure) {
+          button.dataset.sure = '1';
+          button.textContent = 'مطمئنی؟';
+          return;
+        }
+        button.disabled = true;
+        const { error } = await db.rpc(sale ? 'void_sale' : 'void_purchase',
+          { p_id: r.id, p_reason: tr.querySelector('input').value.trim() || null });
+        if (error) {
+          mahsoToast(error.message, "error");
+          button.disabled = false;
+          delete button.dataset.sure;
+          button.textContent = 'ابطال';
+          return;
+        }
+        say('✓ فاکتور باطل شد.');
+        await load();
+      };
+      body.appendChild(tr);
+    });
+    if (!rows.length) body.innerHTML = '<tr><td colspan="4">فاکتوری نیست.</td></tr>';
+    const pager = box.querySelector('.pager');
+    pager.querySelector('span').textContent = `صفحه ${(page + 1).toLocaleString('fa-IR')} از ${pages.toLocaleString('fa-IR')}`;
+    pager.querySelectorAll('button').forEach(b => {
+      const next = page + Number(b.dataset.step);
+      b.disabled = next < 0 || next >= pages;
+      b.onclick = () => { page = next; draw(); };
+    });
+  };
+
+  async function load() {
+    const { data, error } = await db.from(kind)
+      .select(`id,total_amount,posted_at,${sale ? 'sale_number' : 'purchase_number'}`)
+      .eq('status', 'posted').order('posted_at', { ascending: false });
+    if (error) return say('خطا: ' + error.message);
+    rows = data;
+    draw();
+  }
+  await load();
+}
+
+(async () => {
+  await section('sales', 'فاکتورهای فروش');
+  await section('purchases', 'فاکتورهای خرید');
+  say('هر جدول ۵ فاکتور در هر صفحه نشان می‌دهد.');
+})();
+</script>
+<script src="js/home.js"></script>
+</body>
+</html>

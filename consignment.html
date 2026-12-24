@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f1e8">
+<title>امانی و تسویه | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#f4f1e8;color:#302f29;font:13px Tahoma,sans-serif;line-height:1.9}
+.card{background:#fffdf8;border:1px solid #e4ddce;border-radius:14px;padding:12px;margin-bottom:10px}
+input,select,button{width:100%;font:13px Tahoma;padding:10px;border-radius:9px;border:1px solid #d8d2c2;background:#fff;margin-top:6px}
+button{background:#596d43;color:#fff;border:0;font-weight:bold}
+button.soft{background:#eae8df;color:#55584c}
+button.red{background:#a7473d}
+button:disabled{opacity:.5}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card"><a href="dashboard.html" style="display:block;text-align:center;background:#eae8df;color:#55584c;padding:10px;border-radius:9px;text-decoration:none">⌂ داشبورد</a></div>
+<div class="card" id="message">در حال دریافت...</div>
+<div id="list"></div>
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script defer src="js/to-installment.js?v=4"></script>
+<script>
+'use strict';
+
+// اسم فایل صفحه ورود. اگر فرق دارد فقط همین خط را عوض کنید.
+const LOGIN_PAGE = 'index.html';
+
+const db = (typeof supabaseClient !== 'undefined') ? supabaseClient : window.supabaseClient;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+const num = v => Number(String(v)
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[^\d]/g, '') || 0);
+
+const say = t => document.getElementById('message').textContent = t;
+
+const warn = t => { say(t); window.scrollTo(0, 0); };
+
+const fa = n => Number(n).toLocaleString('fa-IR');
+
+async function run(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+// اگر کاربر وارد نشده باشد به صفحه ورود برمی‌گردد
+async function ensureLogin() {
+  const { data, error } = await db.auth.getSession();
+  if (error || !data || !data.session) {
+    location.replace(LOGIN_PAGE);
+    return false;
+  }
+  return true;
+}
+
+async function load() {
+  const rows = (await run(db.rpc('consignment_open'))) || [];
+  const accounts = (await run(
+    db.from('cash_accounts').select('id,name').eq('is_active', true).order('name')
+  )) || [];
+
+  const options = accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  say(rows.length ? 'امانی‌های تسویه‌نشده:' : 'امانی تسویه‌نشده‌ای ندارید.');
+
+  for (const r of rows) {
+    const total = Number(r.total || 0);
+    const paid = Number(r.paid || 0);
+    const left = total - paid;
+
+    // مهلت ۴۸ ساعته پس‌دادن کالا
+    const postedAt = Date.parse(r.posted_at);
+    const remaining = isNaN(postedAt) ? null : 48 - (Date.now() - postedAt) / 3600000;
+    const hours = remaining === null ? null : (remaining > 0 ? Math.ceil(remaining) : 0);
+
+    let deadlineText = '';
+    if (hours !== null) {
+      deadlineText = hours > 0
+        ? 'مهلت پس‌دادن: ' + fa(hours) + ' ساعت'
+        : '⏰ مهلت پس‌دادن تمام شده';
+    }
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<strong>${esc(r.customer)}</strong> | MH-S-${esc(r.sale_number)}
+      <div>مبلغ: ${fa(total)} | دریافتی: ${fa(paid)}<br><b>مانده: ${fa(left)} تومان</b></div>
+      <div>${deadlineText}</div>
+      <input inputmode="numeric" value="${left.toLocaleString('en-US')}">
+      <select>${options}</select>
+      <button>دریافت وجه</button>
+      ${hours > 0 ? '<button class="soft" data-return="1">پس‌دادن کالا</button>' : ''}`;
+
+    const input = card.querySelector('input');
+    const select = card.querySelector('select');
+    const pay = card.querySelector('button');
+
+    if (!accounts.length) {
+      pay.disabled = true;
+      pay.textContent = 'حساب فعالی برای دریافت وجه وجود ندارد';
+    }
+
+    const reset = () => {
+      delete pay.dataset.sure;
+      delete pay.dataset.at;
+      pay.textContent = 'دریافت وجه';
+    };
+
+    input.oninput = () => {
+      input.value = num(input.value) ? num(input.value).toLocaleString('en-US') : '';
+      reset();
+    };
+
+    select.onchange = reset;
+
+    card.onclick = async e => {
+
+      if (e.target.dataset.return) {
+        location.href = 'returns.html';
+        return;
+      }
+
+      if (e.target !== pay || pay.disabled) return;
+
+      const amount = num(input.value);
+      const accountId = select.value;
+
+      if (!accountId) return warn('حساب را انتخاب کنید.');
+      if (amount <= 0) return warn('مبلغ معتبر وارد کنید.');
+      if (amount > left) return warn('مبلغ بیشتر از مانده این فاکتور است.');
+
+      // مرحله اول: درخواست تأیید
+      if (!pay.dataset.sure) {
+        pay.dataset.sure = '1';
+        pay.dataset.at = String(Date.now());
+        pay.textContent = 'تأیید دریافت ' + fa(amount) + ' تومان؟';
+        return;
+      }
+
+      // جلوگیری از دوبار لمس سریع که تأیید را رد کند
+      if (Date.now() - Number(pay.dataset.at) < 700) return;
+
+      pay.disabled = true;
+
+      try {
+        await run(db.rpc('receive_consignment_payment', {
+          p_sale_id: r.sale_id,
+          p_account_id: accountId,
+          p_amount: amount
+        }));
+      } catch (err) {
+        warn('خطا: ' + (err.message || 'خطای نامشخص'));
+        pay.disabled = false;
+        reset();
+        return;
+      }
+
+      // پرداخت ثبت شد؛ بارگذاری دوباره جداگانه بررسی می‌شود
+      try {
+        await load();
+        say('✓ دریافت ثبت شد.');
+      } catch (err) {
+        say('✓ دریافت ثبت شد، ولی فهرست دوباره بارگذاری نشد. صفحه را رفرش کنید.');
+      }
+
+      window.scrollTo(0, 0);
+    };
+
+    list.appendChild(card);
+  }
+}
+
+async function start() {
+  try {
+    if (!db) {
+      say('خطا در بارگذاری برنامه. صفحه را دوباره باز کنید.');
+      return;
+    }
+
+    if (!(await ensureLogin())) return;
+
+    await load();
+
+  } catch (e) {
+    say(e.message || 'خطای نامشخص');
+  }
+}
+
+setTimeout(start, 100);
+</script>
+<script src="js/home.js"></script>
+</body>
+</html>

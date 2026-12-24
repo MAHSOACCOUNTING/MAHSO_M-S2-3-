@@ -1,0 +1,7 @@
+backups/
+Backup/
+*.tar
+*.backup-*
+index_backup.html
+untitled.txt
+{

@@ -1,0 +1,23 @@
+@media screen {
+  body { font-size: 12px; background: #f3f0e6; padding: 6px; }
+  .header, .page-header, .card, .section, .panel, .total { border-radius: 14px; padding: 10px; margin-bottom: 8px; box-shadow: 0 2px 10px #596d4314; }
+  body .header, body .page-header { background: linear-gradient(110deg, #52663d, #758a56); color: #fff; }
+  body .header :is(h2, p, .brand, .subtitle), body .page-header :is(h2, p) { color: #fff; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  h3 { font-size: 13px; margin: 6px 0; }
+  label { margin: 5px 0 2px; }
+  input:not([type=checkbox]), select, textarea { padding: 8px; border-radius: 9px; }
+  textarea { min-height: 44px; }
+  button { border-radius: 10px; padding: 8px 11px; }
+  .field { margin-bottom: 6px; }
+  .stat, .summary-item, .dashboard-card { min-height: 0; padding: 8px; }
+  .total strong { font-size: 19px; margin: 5px 0; }
+  .contract-card, .customer-card, .account { padding: 9px; margin-top: 7px; border-radius: 12px; }
+  .contract-info, .detail { line-height: 1.7; margin-top: 3px; }
+  .footer { margin: 10px 0; }
+  th, td { padding: 6px 5px !important; }
+  .grid:has(.item) { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .item { min-height: 0; padding: 10px 4px; box-shadow: 0 2px 8px #596d4318; }
+  .item .icon { font-size: 22px; margin-bottom: 5px; }
+  .item-title { font-size: 11px; }
+}

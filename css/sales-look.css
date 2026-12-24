@@ -1,0 +1,29 @@
+@media screen {
+  body { font-size: 12px; background: #f3f0e6; }
+  #goHome { padding: 7px !important; margin: 4px auto !important; font-size: 12px !important; }
+  .topbar { padding: 6px 12px !important; border-radius: 0 0 16px 16px !important; }
+  .brand small, .footer, .sticky-total { display: none !important; }
+  .page { padding: 5px !important; }
+  .card { margin-top: 6px !important; padding: 8px !important; border-radius: 14px !important; box-shadow: 0 2px 10px #596d4314 !important; }
+  .search-card { padding: 0 !important; box-shadow: none !important; }
+  .section-title { margin: 0 0 5px !important; font-size: 12px !important; }
+  .field label { font-size: 11px; margin-bottom: 2px !important; }
+  .selection-column, .quantity-column, .price-column { height: auto !important; gap: 4px !important; }
+  .product-grid select, .product-grid .btn, .product-grid .price-preview { height: 32px !important; min-height: 32px !important; }
+  .quantity-column .qty-control { height: 32px !important; }
+  .cart-table th, .cart-table td { padding: 5px 4px !important; }
+  .empty { padding: 7px !important; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr 1.3fr; }
+  .summary-row { flex-direction: column; align-items: center; gap: 2px !important; padding: 5px !important; border: 0 !important; }
+  .summary-row.final { font-size: 13px !important; }
+  #draftList { max-height: 160px; overflow-y: auto; }
+  .type-option label { min-height: 40px !important; gap: 1px !important; border-radius: 10px !important; }
+  .type-option .ico { font-size: 13px !important; }
+  .subhead { padding: 5px 9px !important; margin: 6px 0 4px !important; }
+  .payment-foot { padding: 6px 9px !important; margin-top: 5px !important; }
+  #addPayment, #refreshDrafts { padding: 6px !important; margin-top: 5px !important; }
+  .actions { gap: 5px !important; margin-top: 6px !important; }
+  .actions button, #draftBtn { min-height: 34px !important; padding: 6px !important; margin-top: 0; border-radius: 10px !important; }
+  #draftBtn { margin-top: 5px !important; }
+  .btn-green { box-shadow: 0 3px 8px #596d4333; }
+}

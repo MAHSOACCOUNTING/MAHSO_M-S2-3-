@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f1e8">
+  <title>داشبورد حسابداری ماه‌سو</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #f4f1e8;
+      color: #34372f;
+      font-family: Tahoma, sans-serif;
+    }
+
+    /* تا وقتی ورود بررسی نشده، صفحه نمایش داده نمی‌شود */
+    body.checking {
+      visibility: hidden;
+    }
+
+    .header {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #e5e1d5;
+      margin-bottom: 22px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      color: #68784f;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .logout-button {
+      background: #f4f1e8;
+      color: #7a3b2e;
+      border: 1px solid #e0d6c0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: Tahoma, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .logout-button:disabled {
+      opacity: 0.6;
+    }
+
+    .welcome {
+      color: #77796e;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    #auth-error {
+      display: none;
+      background: #fff3f0;
+      color: #8a2f1f;
+      border: 1px solid #f0c9c0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.8;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 25px 0 15px;
+      color: #414b35;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .item {
+      background: #ffffff;
+      border: 1px solid #e5e1d5;
+      border-radius: 14px;
+      min-height: 105px;
+      padding: 18px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .icon {
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #414b35;
+    }
+
+    .footer {
+      text-align: center;
+      color: #99998e;
+      font-size: 11px;
+      margin-top: 30px;
+    }
+
+/* پنجره تأیید خروج ماه‌سو */
+.mahso-confirm-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(25,29,22,.62);backdrop-filter:blur(4px)}
+.mahso-confirm-overlay.hidden{display:none}
+.mahso-confirm-box{width:100%;max-width:360px;background:#f8f6ee;border:1px solid #e5e1d5;border-radius:20px;padding:24px 20px 18px;text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.24);animation:mahsoConfirmIn .2s ease-out}
+@keyframes mahsoConfirmIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.mahso-confirm-icon{width:54px;height:54px;margin:0 auto 14px;border-radius:17px;background:#e9eddf;color:#596d43;display:flex;align-items:center;justify-content:center;font-size:27px}
+.mahso-confirm-title{color:#424638;font-size:17px;font-weight:bold;margin-bottom:10px}
+.mahso-confirm-message{color:#77786e;font-size:13px;line-height:2;margin-bottom:22px}
+.mahso-confirm-actions{display:flex;gap:10px}
+.mahso-confirm-actions button{flex:1;min-height:45px;border:0;border-radius:12px;font-family:inherit;font-size:13px;font-weight:bold;cursor:pointer}
+.mahso-confirm-ok.danger{background:#a7473d;color:white}
+.mahso-confirm-cancel{background:#eae8df;color:#55584c}
+  </style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+
+<body class="checking">
+<script src="js/mahso-ui-fix.js?v=1"></script>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">MAHSO</div>
+      <button type="button" class="logout-button" id="logout-button">خروج از حساب</button>
+    </div>
+    <div class="welcome">به حسابداری پوشاک ماه‌سو خوش آمدید 🌿</div>
+  </div>
+
+  <div id="auth-error"></div>
+
+<div id="mahsoConfirm" class="mahso-confirm-overlay hidden">
+  <div class="mahso-confirm-box">
+    <div class="mahso-confirm-icon">↪</div>
+    <div class="mahso-confirm-title">خروج از حساب کاربری</div>
+    <div class="mahso-confirm-message">آیا مطمئن هستید که می‌خواهید از حساب خارج شوید؟</div>
+    <div class="mahso-confirm-actions">
+      <button type="button" class="mahso-confirm-cancel" id="mahsoConfirmCancel">انصراف</button>
+      <button type="button" class="mahso-confirm-ok danger" id="mahsoConfirmOk">خروج از حساب</button>
+    </div>
+  </div>
+</div>
+
+  <h2>مدیریت فروشگاه</h2>
+
+  <div class="grid">
+
+    <div class="item" onclick="window.location.href='sales.html'">
+      <div class="icon">🛍️</div>
+      <div class="item-title">فروش و فاکتور فروش</div>
+    </div>
+
+    <div class="item" onclick="window.location.href='purchases.html'">
+      <div class="icon">📦</div>
+      <div class="item-title">خرید و فاکتور خرید</div>
+    </div>
+
+    <div class="item" onclick="location.assign('./products.html')">
+      <div class="icon">👕</div>
+      <div class="item-title">کالاها و موجودی انبار</div>
+    </div>
+
+    <div class="item" onclick="window.location.href='customers.html'">
+      <div class="icon">👥</div>
+      <div class="item-title">مدیریت مشتریان</div>
+    </div>
+
+    <div class="item" onclick="window.location.href='installments.html'">
+      <div class="icon">💳</div>
+      <div class="item-title">اقساط مشتریان</div>
+    </div>
+
+    <div class="item" onclick="window.location.href='cash_accounts.html'">
+      <div class="icon">💰</div>
+      <div class="item-title">صندوق و حساب‌ها</div>
+    </div>
+
+    <div class="item" onclick="window.location.href='expenses.html'">
+      <div class="icon">🧾</div>
+      <div class="item-title">هزینه‌ها</div>
+    </div>
+
+    <div class="item" onclick="window.location.href='reports.html'">
+      <div class="icon">📊</div>
+      <div class="item-title">گزارش‌های فروشگاه</div>
+    </div>
+
+    <div class="item" onclick="location.href='returns.html'">
+      <div class="icon">↩️</div>
+      <div class="item-title">مرجوعی کالا</div>
+    </div>
+
+    <div class="item" onclick="location.href='consignment.html'">
+      <div class="icon">🤝</div>
+      <div class="item-title">امانی و تسویه</div>
+    </div>
+
+    <div class="item" onclick="location.href='withdrawals.html'">
+      <div class="icon">👤</div>
+      <div class="item-title">برداشت و واریز صاحب فروشگاه</div>
+    </div>
+
+    <div class="item" onclick="location.href='void.html'">
+      <div class="icon">🚫</div>
+      <div class="item-title">ابطال فاکتور</div>
+    </div>
+
+    <div class="item" onclick="location.href='suppliers.html'">
+      <div class="icon">🏭</div>
+      <div class="item-title">بدهی و مرجوعی تأمین‌کننده</div>
+    </div>
+
+    <div class="item" onclick="location.href='backup.html'">
+      <div class="icon">🔄</div>
+      <div class="item-title">پشتیبان‌گیری</div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    MAHSO ACCOUNTING © 2026
+  </div>
+
+  <script src="js/clean-offline.js"></script><script src="js/lib/supabase.js?v=9"></script>
+  <script src="js/supabase.js"></script>
+
+  <script>
+    // اسم فایل صفحه ورود شما. اگر اسم فایل لاگین فرق دارد، فقط همین خط را عوض کنید.
+    const LOGIN_PAGE = "index.html";
+
+    const logoutButton = document.getElementById("logout-button");
+    const authError = document.getElementById("auth-error");
+
+    function showError(text) {
+      authError.textContent = text;
+      authError.style.display = "block";
+    }
+
+    function goToLogin() {
+      window.location.replace(LOGIN_PAGE);
+    }
+
+    // بررسی ورود: اگر کاربر وارد نشده باشد به صفحه ورود برمی‌گردد
+    (async function checkAuth() {
+      try {
+        if (typeof supabaseClient === "undefined") {
+          showError("خطا در بارگذاری برنامه. صفحه را دوباره باز کنید.");
+          document.body.classList.remove("checking");
+          return;
+        }
+
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error || !data || !data.session) {
+          goToLogin();
+          return;
+        }
+
+        document.body.classList.remove("checking");
+
+        // اگر در جای دیگری (مثلاً تب یا صفحه دیگر) خروج انجام شد
+        supabaseClient.auth.onAuthStateChange(function (event) {
+          if (event === "SIGNED_OUT") {
+            goToLogin();
+          }
+        });
+
+      } catch (e) {
+        showError("خطا در بررسی ورود. صفحه را دوباره باز کنید.");
+        document.body.classList.remove("checking");
+      }
+    })();
+
+    // پنجره تأیید خروج ماه‌سو
+    function mahsoLogoutConfirm() {
+      return new Promise(resolve => {
+        const modal = document.getElementById("mahsoConfirm");
+        const ok = document.getElementById("mahsoConfirmOk");
+        const cancel = document.getElementById("mahsoConfirmCancel");
+        const finish = result => {
+          modal.classList.add("hidden");
+          ok.removeEventListener("click", onOk);
+          cancel.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+        const onOk = () => finish(true);
+        const onCancel = () => finish(false);
+        modal.classList.remove("hidden");
+        ok.addEventListener("click", onOk);
+        cancel.addEventListener("click", onCancel);
+      });
+    }
+
+    // دکمه خروج
+    logoutButton.addEventListener("click", async function () {
+      if (typeof supabaseClient === "undefined") {
+        showError("خطا در بارگذاری برنامه. صفحه را دوباره باز کنید.");
+        return;
+      }
+
+      if (!await mahsoLogoutConfirm()) {
+        return;
+      }
+      logoutButton.disabled = true;
+      logoutButton.textContent = "در حال خروج...";
+
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (e) {}
+
+      goToLogin();
+    });
+  </script>
+
+</body>
+</html>

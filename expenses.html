@@ -1,0 +1,1085 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<script src="js/jdate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f3ed">
+<title>مدیریت هزینه‌ها | ماه‌سو</title>
+
+<link rel="stylesheet" href="js/lib/persian-datepicker.min.css?v=9">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f5f3ed;color:#30352e;font-family:Tahoma,Arial,sans-serif;font-size:14px}
+.container{max-width:1000px;margin:auto}
+.page-header,.panel{
+  background:#fff;
+  border:1px solid #e5e4dc;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:15px;
+}
+
+.page-header{padding:18px}
+
+.page-header h2,.panel h3{
+  margin:0 0 12px;
+  color:#52664d;
+}
+
+.page-header p{
+  margin:0;
+  color:#777;
+  font-size:12px;
+}
+.panel h3{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:12px}
+.field label{display:block;margin-bottom:6px;color:#62685e;font-size:12px}
+input,select,textarea{
+ width:100%;padding:11px;border:1px solid #dcded4;border-radius:9px;
+ background:#fff;color:#30352e;font-family:inherit;font-size:13px;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:#829779}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 15px;font-family:inherit;font-size:13px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#637b5c;color:#fff}
+.secondary{background:#e9eee5;color:#40583a}
+.danger{background:#f8e8e5;color:#a33f35}
+.dark{background:#41483e;color:#fff}
+.small{padding:7px 10px;font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.message{padding:11px;border-radius:9px;margin-bottom:12px;display:none;line-height:1.8}
+.message.success{display:block;background:#e7f1e3;color:#42633b}
+.message.error{display:block;background:#f9e8e5;color:#963c34}
+.message.info{display:block;background:#edf0e9;color:#52664d}
+.summary-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;gap:10px}
+.summary-row:last-child{border-bottom:0}
+.summary-total{color:#526e49;font-size:17px;font-weight:bold}
+.table-wrap{overflow-x:auto}
+.table-wrap table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+
+.table-wrap th,
+.table-wrap td{
+  padding:11px 8px;
+  border-bottom:1px solid #eee;
+  text-align:right;
+  font-size:12px;
+}
+
+.table-wrap th{
+  background:#f2f3ed;
+  color:#52664d;
+}
+.muted{color:#888;font-size:11px;line-height:1.8}
+.hidden{display:none!important}
+.date-input{background:#fff;cursor:pointer}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.page-info{font-size:12px;color:#777}
+.empty{text-align:center;color:#888;padding:22px}
+@media(max-width:600px){
+ body{padding:9px}
+ .grid{grid-template-columns:1fr}
+ .panel{padding:12px}
+}
+  
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(30,35,28,.55);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:9999;
+}
+
+.confirm-box{
+  width:100%;
+  max-width:380px;
+  background:#fff;
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 12px 40px rgba(0,0,0,.2);
+  text-align:center;
+}
+
+.confirm-box h3{
+  color:#52664d;
+  margin:0 0 15px;
+  font-size:17px;
+}
+
+.confirm-box p{
+  color:#555;
+  line-height:2;
+  font-size:14px;
+  white-space:pre-line;
+  margin:0 0 22px;
+}
+
+.confirm-actions{
+  display:flex;
+  gap:10px;
+}
+
+.confirm-actions button{
+  flex:1;
+  padding:12px;
+}
+
+/* تقویم جمع‌وجور و هماهنگ با ظاهر ماه‌سو */
+.datepicker-container {
+  z-index: 99999 !important;
+  direction: rtl !important;
+}
+
+.datepicker-plot-area {
+  width: 320px !important;
+  min-width: 280px !important;
+  max-width: calc(100vw - 20px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 12px !important;
+  border: 1px solid #e1e5d9 !important;
+  border-radius: 16px !important;
+  background: #fffdf8 !important;
+  box-shadow: 0 10px 30px rgba(45,55,35,.18) !important;
+  font-family: Tahoma, sans-serif !important;
+}
+
+.datepicker-plot-area .datepicker-day-view,
+.datepicker-plot-area .datepicker-month-view,
+.datepicker-plot-area .datepicker-year-view {
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .month-grid-box {
+  min-height: 0 !important;
+  margin: 8px 0 !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .month-grid-box .header {
+  padding-bottom: 5px !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .month-grid-box .header-row,
+.datepicker-plot-area .datepicker-day-view .month-grid-box .header-row-cell {
+  height: 30px !important;
+  line-height: 30px !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td {
+  height: 38px !important;
+  padding: 2px !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span {
+  height: 34px !important;
+  line-height: 34px !important;
+  border-radius: 9px !important;
+  transition: .2s !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td span:hover {
+  background: #e9eee5 !important;
+  color: #52664d !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td.selected span {
+  background: #637b5c !important;
+  color: white !important;
+  border-radius: 10px !important;
+}
+
+.datepicker-plot-area .datepicker-day-view .table-days td.today span {
+  border: 1px solid #637b5c !important;
+}
+
+.datepicker-plot-area .datepicker-navigator {
+  background: #637b5c !important;
+  border-radius: 11px !important;
+  padding: 5px !important;
+  margin-bottom: 8px !important;
+}
+
+.datepicker-plot-area .datepicker-navigator .pwt-btn-next,
+.datepicker-plot-area .datepicker-navigator .pwt-btn-prev,
+.datepicker-plot-area .datepicker-navigator .pwt-btn-switch {
+  background: #637b5c !important;
+  color: white !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+}
+
+.datepicker-plot-area .toolbox {
+  border-top: 1px solid #eee !important;
+  padding-top: 9px !important;
+  margin-top: 8px !important;
+}
+
+.datepicker-plot-area .toolbox .pwt-btn {
+  border-radius: 8px !important;
+  padding: 0 10px !important;
+  background: #e9eee5 !important;
+  color: #52664d !important;
+  font-family: Tahoma, sans-serif !important;
+}
+
+.datepicker-plot-area .toolbox .pwt-btn-submit {
+  background: #637b5c !important;
+  color: white !important;
+}
+
+@media(max-width:400px) {
+  .datepicker-plot-area {
+    width: calc(100vw - 24px) !important;
+    min-width: 0 !important;
+  }
+}
+@media (max-width: 600px) {
+  .datepicker-plot-area {
+    position: fixed !important;
+    left: 50vw !important;
+    top: 50vh !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+
+    width: min(320px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+
+    z-index: 999999 !important;
+  }
+}
+  /* جلوگیری از تداخل استایل جدول صفحه با تقویم */
+.datepicker-plot-area table{
+  min-width:0!important;
+  width:100%!important;
+  border-collapse:separate!important;
+}
+
+.datepicker-plot-area td,
+.datepicker-plot-area th{
+  border:0!important;
+  text-align:center!important;
+  font-size:13px!important;
+}
+
+.datepicker-plot-area .header{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  margin:0!important;
+  padding:0 0 5px!important;
+    }
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="container">
+
+  
+<div class="page-header">
+  <button class="secondary small" type="button"
+    onclick="window.location.href='dashboard.html'">
+    ← برگشت به داشبورد
+  </button>
+
+  <h2 style="margin-top:14px">مدیریت هزینه‌ها | ماه‌سو</h2>
+  <p>ثبت هزینه‌های فروشگاه و کنترل پرداخت‌ها از حساب‌ها</p>
+</div>
+
+
+  <div id="message" class="message"></div>
+
+  <!-- ثبت هزینه -->
+  <div class="panel">
+    <h3>ثبت هزینه جدید</h3>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>عنوان هزینه</label>
+        <input id="expense-title" type="text" placeholder="مثلاً اجاره فروشگاه">
+      </div>
+
+      <div class="field">
+  <label>دسته‌بندی هزینه</label>
+  <select id="expense-category">
+    <option value="">انتخاب دسته‌بندی</option>
+  </select>
+      </div>
+
+      <div class="field">
+        <label>مبلغ هزینه (تومان)</label>
+        <input id="expense-amount" type="text" inputmode="numeric" placeholder="مبلغ را وارد کن">
+      </div>
+
+      <div class="field">
+        <label>حساب پرداخت‌کننده</label>
+        <select id="expense-account">
+          <option value="">در حال دریافت حساب‌ها...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>تاریخ هزینه</label>
+        <input id="expense-date" class="date-input" type="text" readonly placeholder="انتخاب تاریخ شمسی">
+        <input id="expense-date-gregorian" type="hidden">
+      </div>
+
+    </div>
+
+    <div class="field">
+      <label>توضیحات</label>
+      <textarea id="expense-notes" placeholder="توضیحات بیشتر درباره هزینه (اختیاری)"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="save-expense" type="button">ثبت هزینه</button>
+      <button class="secondary" id="clear-form" type="button">پاک کردن فرم</button>
+    </div>
+
+    <p class="muted">
+      با ثبت هزینه، مبلغ از موجودی حساب انتخاب‌شده کم می‌شود
+      و هم‌زمان در گردش حساب ثبت خواهد شد.
+    </p>
+  </div>
+
+  <!-- خلاصه -->
+  <div class="panel">
+    <h3>خلاصه هزینه‌ها</h3>
+
+    <div class="summary-row">
+      <span>تعداد هزینه‌ها</span>
+      <strong id="expense-count">۰</strong>
+    </div>
+
+    <div class="summary-row summary-total">
+      <span>مجموع هزینه‌ها</span>
+      <strong id="expense-total">۰ تومان</strong>
+    </div>
+  </div>
+
+  <!-- فیلتر -->
+  <div class="panel">
+    <h3>جستجو و فیلتر هزینه‌ها</h3>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>از تاریخ</label>
+        <input id="filter-start" class="date-input" type="text" readonly placeholder="تاریخ شروع">
+        <input id="filter-start-gregorian" type="hidden">
+      </div>
+
+      <div class="field">
+        <label>تا تاریخ</label>
+        <input id="filter-end" class="date-input" type="text" readonly placeholder="تاریخ پایان">
+        <input id="filter-end-gregorian" type="hidden">
+      </div>
+
+      <div class="field">
+        <label>دسته‌بندی</label>
+        <select id="filter-category">
+          <option value="">همه دسته‌بندی‌ها</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>جستجوی عنوان</label>
+        <input id="filter-title" type="text" placeholder="عنوان هزینه">
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="apply-filter" type="button">نمایش نتایج</button>
+      <button class="secondary" id="reset-filter" type="button">حذف فیلترها</button>
+      <button class="secondary" id="refresh-list" type="button">بروزرسانی</button>
+    </div>
+  </div>
+
+  <!-- فهرست -->
+  <div class="panel">
+    <h3>فهرست هزینه‌ها</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ردیف</th>
+            <th>تاریخ</th>
+            <th>عنوان</th>
+            <th>دسته‌بندی</th>
+            <th>مبلغ</th>
+<th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="expense-list">
+          <tr><td colspan="6" class="empty">در حال دریافت اطلاعات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button class="secondary small" id="previous-page" type="button">صفحه قبل</button>
+      <span class="page-info" id="page-info">صفحه ۱</span>
+      <button class="secondary small" id="next-page" type="button">صفحه بعد</button>
+    </div>
+
+    <p class="muted">در هر صفحه ۱۰ هزینه نمایش داده می‌شود.</p>
+  </div>
+
+  <!-- پنجره تأیید عملیات -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="confirm-box">
+      <h3 id="confirm-title">تأیید عملیات</h3>
+      <p id="confirm-text"></p>
+
+      <div class="confirm-actions">
+        <button id="confirm-yes" class="primary" type="button">
+          تأیید
+        </button>
+        <button id="confirm-no" class="secondary" type="button">
+          انصراف
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script src="js/lib/jquery.min.js?v=9"></script>
+<script src="js/lib/persian-date.min.js?v=9"></script>
+<script src="js/lib/persian-datepicker.min.js?v=9"></script>
+<script src="js/nopicker.js"></script>
+
+<script>
+const el = id => document.getElementById(id);
+
+let accounts = [];
+let expenses = [];
+let currentPage = 1;
+const pageSize = 10;
+let busy = false;
+const EXPENSE_CATEGORIES = [
+  'اجاره و شارژ',
+  'آب، برق و گاز',
+  'حقوق و دستمزد',
+  'حمل‌ونقل و پیک',
+  'بسته‌بندی و ملزومات',
+  'تبلیغات',
+  'تعمیرات و نگهداری',
+  'مالیات و عوارض',
+  'سایر هزینه‌ها'
+];
+let expenseDatePicker = null;
+let startDatePicker = null;
+let endDatePicker = null;
+
+function money(value){
+  return Number(value || 0).toLocaleString('fa-IR') + ' تومان';
+}
+
+function digitsToEnglish(value){
+  return String(value || '')
+    .replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+function numberValue(value){
+  const clean = digitsToEnglish(value).replace(/[^\d]/g,'');
+  return clean ? Number(clean) : 0;
+}
+
+function formatAmountInput(input){
+  const value = numberValue(input.value);
+  input.value = value ? value.toLocaleString('en-US') : '';
+}
+
+function showMessage(message,type='info'){
+  const box = el('message');
+  box.textContent = message;
+  box.className = 'message ' + type;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function clearMessage(){
+  el('message').className = 'message';
+  el('message').textContent = '';
+}
+
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>"']/g,char=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#039;'
+  }[char]));
+}
+
+let confirmResolver = null;
+
+function askConfirmation(title, message, yesText='تأیید'){
+  el('confirm-title').textContent = title;
+  el('confirm-text').textContent = message;
+  el('confirm-yes').textContent = yesText;
+
+  el('confirm-modal').classList.remove('hidden');
+
+  return new Promise(resolve=>{
+    confirmResolver = resolve;
+  });
+}
+
+function closeConfirmation(result){
+  el('confirm-modal').classList.add('hidden');
+
+  if(confirmResolver){
+    confirmResolver(result);
+    confirmResolver = null;
+  }
+}
+
+function today(){
+  const d = new Date();
+  const local = new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+
+function gregorianToJalali(dateString){
+  if(!dateString)return '';
+  const parts = dateString.split('-').map(Number);
+  const d = new Date(parts[0],parts[1]-1,parts[2],12);
+  return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{
+    year:'numeric',
+    month:'2-digit',
+    day:'2-digit'
+  }).format(d);
+}
+
+function initPersianCalendar(){
+  if(!window.jQuery || !window.jQuery.fn || !jQuery.fn.pDatepicker){
+    showMessage('کتابخانه تقویم بارگذاری نشد. اتصال اینترنت را بررسی کن.','error');
+    return;
+  }
+
+ function createPicker(inputId,hiddenId){
+  return jQuery('#'+inputId).pDatepicker({
+    format:'YYYY/MM/DD',
+    initialValue:false,
+    calendarType:'persian',
+    autoClose:true,
+    responsive:false,
+
+    altField:'#'+hiddenId,
+
+    altFieldFormatter:function(unix){
+      const d = new Date(unix);
+
+      return d.getFullYear()+'-'+
+        String(d.getMonth()+1).padStart(2,'0')+'-'+
+        String(d.getDate()).padStart(2,'0');
+    }
+  });
+ } 
+
+  expenseDatePicker = createPicker('expense-date','expense-date-gregorian');
+  startDatePicker = createPicker('filter-start','filter-start-gregorian');
+  endDatePicker = createPicker('filter-end','filter-end-gregorian');
+}
+
+function setDateToday(){
+  const date = today();
+  el('expense-date-gregorian').value = date;
+  el('expense-date').value = gregorianToJalali(date);
+
+  if(expenseDatePicker){
+    const p = date.split('-').map(Number);
+    expenseDatePicker.setDate(new Date(p[0],p[1]-1,p[2],12).getTime());
+  }
+}
+
+function setBusy(value){
+  busy = value;
+  el('save-expense').disabled = value;
+  el('clear-form').disabled = value;
+  el('apply-filter').disabled = value;
+  el('refresh-list').disabled = value;
+}
+
+function accountTypeName(type){
+  const names = {
+    cash:'صندوق',
+    bank:'بانک',
+    pos:'کارت‌خوان',
+    other:'سایر'
+  };
+  return names[type] || type || '';
+}
+
+async function loadAccounts(){
+  const {data,error} = await supabaseClient
+    .from('cash_accounts')
+    .select('id,name,account_type')
+    .eq('is_active',true)
+    .order('name');
+
+  if(error)throw error;
+
+  accounts = data || [];
+
+  if(!accounts.length){
+    el('expense-account').innerHTML = '<option value="">حساب فعالی وجود ندارد</option>';
+    return;
+  }
+
+  el('expense-account').innerHTML =
+    '<option value="">انتخاب حساب پرداخت‌کننده</option>' +
+    accounts.map(a=>`
+      <option value="${escapeHtml(a.id)}">
+        ${escapeHtml(a.name)} - ${escapeHtml(accountTypeName(a.account_type))}
+      </option>
+    `).join('');
+}
+
+
+function clearForm(){
+  editingExpenseId = null;
+
+  el('expense-title').value = '';
+  el('expense-category').value = '';
+  el('expense-amount').value = '';
+  el('expense-account').value = '';
+  el('expense-notes').value = '';
+
+  el('save-expense').textContent = 'ثبت هزینه';
+
+  setDateToday();
+  clearMessage();
+}
+
+
+function updateCategoryFilters(){
+  const oldCategories = expenses
+    .map(e=>(e.category || '').trim())
+    .filter(Boolean);
+
+  const categories = [...new Set([
+    ...EXPENSE_CATEGORIES,
+    ...oldCategories
+  ])];
+
+  const selectedFilter = el('filter-category').value;
+  const selectedForm = el('expense-category').value;
+
+  el('filter-category').innerHTML =
+    '<option value="">همه دسته‌بندی‌ها</option>' +
+    categories.map(c=>`
+      <option value="${escapeHtml(c)}">${escapeHtml(c)}</option>
+    `).join('');
+
+  el('expense-category').innerHTML =
+    '<option value="">انتخاب دسته‌بندی</option>' +
+    EXPENSE_CATEGORIES.map(c=>`
+      <option value="${escapeHtml(c)}">${escapeHtml(c)}</option>
+    `).join('');
+
+  if(categories.includes(selectedFilter)){
+    el('filter-category').value = selectedFilter;
+  }
+
+  if(EXPENSE_CATEGORIES.includes(selectedForm)){
+    el('expense-category').value = selectedForm;
+  }
+  }
+
+let editingExpenseId = null;
+
+function editExpense(id){
+  const expense = expenses.find(e=>e.id===id);
+
+  if(!expense){
+    showMessage('هزینه موردنظر پیدا نشد.','error');
+    return;
+  }
+
+  editingExpenseId = expense.id;
+
+  el('expense-title').value = expense.title || '';
+  el('expense-category').value = expense.category || '';
+  el('expense-amount').value = Number(expense.amount || 0).toLocaleString('en-US');
+  el('expense-notes').value = expense.notes || '';
+
+  el('expense-account').value = '';
+
+  el('expense-date-gregorian').value = expense.expense_date || '';
+  el('expense-date').value = gregorianToJalali(expense.expense_date);
+
+  if(expenseDatePicker && expense.expense_date){
+    const p = expense.expense_date.split('-').map(Number);
+    expenseDatePicker.setDate(
+      new Date(p[0],p[1]-1,p[2],12).getTime()
+    );
+  }
+
+  el('save-expense').textContent = 'ذخیره تغییرات';
+
+  showMessage(
+    'در حال ویرایش هزینه: '+expense.title+' — حساب پرداخت‌کننده را هم انتخاب کن.',
+    'info'
+  );
+
+  el('expense-title').scrollIntoView({
+    behavior:'smooth',
+    block:'center'
+  });
+}
+
+async function deleteExpense(id){
+  if(busy)return;
+
+  const expense = expenses.find(e=>e.id===id);
+
+  if(!expense){
+    showMessage('هزینه موردنظر پیدا نشد.','error');
+    return;
+  }
+
+  
+const confirmed = await askConfirmation(
+  'تأیید حذف هزینه',
+  `هزینه «${expense.title}» به مبلغ ${money(expense.amount)} حذف شود؟\n\nتراکنش مرتبط نیز از گردش حساب حذف و موجودی حساب اصلاح خواهد شد.`,
+  'بله، حذف شود'
+);
+
+if(!confirmed)return;
+
+
+  try{
+    setBusy(true);
+
+    const {error} = await supabaseClient.rpc(
+      'delete_expense_with_transaction',
+      {
+        p_expense_id:id
+      }
+    );
+
+    if(error)throw error;
+
+    if(editingExpenseId === id){
+      clearForm();
+    }
+
+    await loadExpenses();
+
+    showMessage(
+      'هزینه و تراکنش مرتبط با موفقیت حذف شدند.',
+      'success'
+    );
+
+  }catch(error){
+    console.error(error);
+    showMessage('خطا در حذف هزینه: '+error.message,'error');
+  }finally{
+    setBusy(false);
+  }
+}
+
+function getFilteredExpenses(){
+  const start = el('filter-start-gregorian').value;
+  const end = el('filter-end-gregorian').value;
+  const category = el('filter-category').value;
+  const title = el('filter-title').value.trim().toLowerCase();
+
+  return expenses.filter(e=>{
+    if(start && e.expense_date < start)return false;
+    if(end && e.expense_date > end)return false;
+    if(category && e.category !== category)return false;
+    if(title && !(e.title || '').toLowerCase().includes(title))return false;
+    return true;
+  });
+}
+
+
+function renderExpenses(){
+  const filtered = getFilteredExpenses();
+  const total = filtered.reduce((sum,e)=>sum+Number(e.amount || 0),0);
+
+  el('expense-count').textContent = filtered.length.toLocaleString('fa-IR');
+  el('expense-total').textContent = money(total);
+
+  const tbody = el('expense-list');
+  const totalPages = Math.max(1,Math.ceil(filtered.length/pageSize));
+
+  if(currentPage > totalPages)currentPage = totalPages;
+  if(currentPage < 1)currentPage = 1;
+
+  const startIndex = (currentPage-1)*pageSize;
+  const pageItems = filtered.slice(startIndex,startIndex+pageSize);
+
+  if(!pageItems.length){
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">هزینه‌ای برای نمایش وجود ندارد.</td></tr>';
+  }else{
+    tbody.innerHTML = pageItems.map((e,index)=>`
+      <tr>
+        <td>${(startIndex+index+1).toLocaleString('fa-IR')}</td>
+        <td>${escapeHtml(gregorianToJalali(e.expense_date))}</td>
+        <td>${escapeHtml(e.title)}</td>
+        <td>${escapeHtml(e.category || '—')}</td>
+        <td>${money(e.amount)}</td>
+        <td>
+          <div class="actions" style="margin:0;gap:5px;flex-wrap:nowrap">
+            <button class="secondary small" type="button"
+              data-action="edit" data-id="${escapeHtml(e.id)}">
+              ویرایش
+            </button>
+            <button class="danger small" type="button"
+              data-action="delete" data-id="${escapeHtml(e.id)}">
+              حذف
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  el('page-info').textContent =
+    `صفحه ${currentPage.toLocaleString('fa-IR')} از ${totalPages.toLocaleString('fa-IR')}`;
+
+  el('previous-page').disabled = currentPage <= 1;
+  el('next-page').disabled = currentPage >= totalPages;
+}
+
+
+async function loadExpenses(){
+  const {data,error} = await supabaseClient
+    .from('expenses')
+    .select('id,title,category,amount,expense_date,notes,created_at')
+    .order('expense_date',{ascending:false})
+    .order('created_at',{ascending:false})
+    .limit(5000);
+
+  if(error)throw error;
+
+  expenses = data || [];
+  updateCategoryFilters();
+  currentPage = 1;
+  renderExpenses();
+}
+
+async function saveExpense(){
+  if(busy)return;
+
+  try{
+    clearMessage();
+
+    const title = el('expense-title').value.trim();
+    const category = el('expense-category').value.trim();
+    const amount = numberValue(el('expense-amount').value);
+    const accountId = el('expense-account').value;
+    const expenseDate = el('expense-date-gregorian').value;
+    const notes = el('expense-notes').value.trim();
+
+    if(!title)throw new Error('عنوان هزینه را وارد کن.');
+    if(!Number.isSafeInteger(amount) || amount<=0)throw new Error('مبلغ هزینه باید بیشتر از صفر باشد.');
+    if(!accountId)throw new Error('حساب پرداخت‌کننده را انتخاب کن.');
+    if(!expenseDate)throw new Error('تاریخ هزینه را انتخاب کن.');
+
+    const account = accounts.find(a=>a.id===accountId);
+    if(!account)throw new Error('حساب انتخاب‌شده معتبر نیست.');
+
+    
+const isEditing = !!editingExpenseId;
+
+const confirmText = isEditing
+  ? `تغییرات هزینه «${title}» با مبلغ ${money(amount)} از حساب «${account.name}» ذخیره شود؟`
+  : `ثبت هزینه ${money(amount)} از حساب «${account.name}» انجام شود؟\n\nمبلغ از موجودی حساب کم و در گردش حساب ثبت خواهد شد.`;
+
+
+const confirmed = await askConfirmation(
+  isEditing ? 'تأیید ویرایش هزینه' : 'تأیید ثبت هزینه',
+  confirmText,
+  isEditing ? 'ذخیره تغییرات' : 'ثبت هزینه'
+);
+
+if(!confirmed)return;
+
+setBusy(true);
+
+
+const rpcName = isEditing
+  ? 'update_expense_with_transaction'
+  : 'create_expense_with_transaction';
+
+const rpcArgs = isEditing
+  ? {
+      p_expense_id: editingExpenseId,
+      p_account_id: accountId,
+      p_title: title,
+      p_category: category || null,
+      p_amount: amount,
+      p_expense_date: expenseDate,
+      p_notes: notes || null
+    }
+  : {
+      p_account_id: accountId,
+      p_title: title,
+      p_category: category || null,
+      p_amount: amount,
+      p_expense_date: expenseDate,
+      p_notes: notes || null
+    };
+
+const {data,error} = await supabaseClient.rpc(rpcName,rpcArgs);
+
+if(error)throw error;
+
+
+    clearForm();
+    await loadExpenses();
+
+    showMessage(
+  isEditing
+    ? 'هزینه با موفقیت ویرایش شد و گردش حساب اصلاح شد.'
+    : 'هزینه با موفقیت ثبت شد و در گردش حساب قرار گرفت.',
+  'success'
+);
+
+  }catch(error){
+    console.error(error);
+    showMessage('خطا در ثبت هزینه: '+error.message,'error');
+  }finally{
+    setBusy(false);
+  }
+}
+
+function applyFilter(){
+  currentPage = 1;
+  renderExpenses();
+}
+
+function resetFilter(){
+  el('filter-start').value = '';
+  el('filter-start-gregorian').value = '';
+
+  el('filter-end').value = '';
+  el('filter-end-gregorian').value = '';
+
+  if(startDatePicker) startDatePicker.clear();
+  if(endDatePicker) endDatePicker.clear();
+
+  el('filter-category').value = '';
+  el('filter-title').value = '';
+
+  currentPage = 1;
+  renderExpenses();
+}
+
+async function startPage(){
+  try{
+    const loggedIn = await checkLogin();
+
+    if(!loggedIn){
+      window.location.href = 'index.html';
+      return;
+    }
+
+    initPersianCalendar();
+    setDateToday();
+
+    await loadAccounts();
+    await loadExpenses();
+
+    el('expense-amount').addEventListener('input',()=>{
+      formatAmountInput(el('expense-amount'));
+    });
+
+    el('save-expense').addEventListener('click',saveExpense);
+   
+el('confirm-yes').addEventListener('click',()=>{
+  closeConfirmation(true);
+});
+
+el('confirm-no').addEventListener('click',()=>{
+  closeConfirmation(false);
+});
+ 
+el('expense-list').addEventListener('click',async(event)=>{
+  const button = event.target.closest('button[data-action]');
+
+  if(!button)return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  if(action === 'edit'){
+    editExpense(id);
+  }
+
+  if(action === 'delete'){
+    await deleteExpense(id);
+  }
+});
+
+    el('clear-form').addEventListener('click',clearForm);
+
+    el('apply-filter').addEventListener('click',applyFilter);
+    el('reset-filter').addEventListener('click',resetFilter);
+
+    el('filter-title').addEventListener('input',applyFilter);
+    el('filter-category').addEventListener('change',applyFilter);
+
+    el('refresh-list').addEventListener('click',async()=>{
+      try{
+        await loadExpenses();
+        showMessage('فهرست هزینه‌ها بروزرسانی شد.','success');
+      }catch(error){
+        showMessage('خطا در بروزرسانی: '+error.message,'error');
+      }
+    });
+
+    el('previous-page').addEventListener('click',()=>{
+      if(currentPage>1){
+        currentPage--;
+        renderExpenses();
+      }
+    });
+
+    el('next-page').addEventListener('click',()=>{
+      currentPage++;
+      renderExpenses();
+    });
+
+  }catch(error){
+    console.error(error);
+    showMessage('خطا در راه‌اندازی صفحه: '+error.message,'error');
+  }
+}
+
+startPage();
+</script>
+<script src="js/calendar.js?v=7"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بررسی کالای برگشتی | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#f4f1e8;color:#302f29;font:13px Tahoma,sans-serif;line-height:1.9}
+.card{background:#fffdf8;border:1px solid #e4ddce;border-radius:14px;padding:12px;margin-bottom:10px}
+input,select,button{width:100%;font:13px Tahoma;padding:10px;border-radius:9px;border:1px solid #d8d2c2;background:#fff;margin-top:6px}
+button{background:#596d43;color:#fff;border:0;font-weight:bold}
+button.soft{background:#eae8df;color:#55584c}
+button.red{background:#a7473d}
+</style>
+<link rel="stylesheet" href="css/look.css">
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card"><button class="soft" onclick="location.href='dashboard.html'">⌂ داشبورد</button></div>
+<div class="card" id="message">در حال دریافت...</div>
+<div id="list"></div>
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = v => Number(String(v)
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[^\d]/g, '') || 0);
+function formatCost(input) {
+  const value = num(input.value);
+  input.value = value ? value.toLocaleString("en-US") : "";
+}
+const say = t => document.getElementById('message').textContent = t;
+async function run(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+async function load() {
+  const items = await run(db.from('defective_items')
+    .select('id,product_id,variant_id,quantity_received,status,return_reason,notes')
+    .in('status', ['pending_inspection', 'repair']).order('created_at'));
+  const products = await run(db.from('products').select('id,name'));
+  const variants = await run(db.from('product_variants').select('id,color,size'));
+  const accounts = await run(db.from('cash_accounts').select('id,name').eq('is_active', true));
+  const options = accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  say(items.length ? 'کالاهای منتظر تصمیم:' : 'کالایی برای بررسی نیست.');
+
+  for (const item of items) {
+    const p = products.find(x => x.id === item.product_id);
+    const v = variants.find(x => x.id === item.variant_id);
+    const repair = item.status === 'repair';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<strong>${esc(p?.name)} ${esc(v?.color)} ${esc(v?.size)}</strong>
+      <div>تعداد: ${item.quantity_received.toLocaleString('fa-IR')} | ${repair ? 'در تعمیر' : 'در انتظار بررسی'}</div>
+      <div>${esc(item.notes)} ${esc(item.return_reason)}</div>
+      ${repair
+        ? `<input class="cost" inputmode="numeric" placeholder="هزینه تعمیر (تومان)" oninput="formatCost(this)"><select class="account">${options}</select>
+           <button data-do="repair_done">تعمیر شد، به انبار برگردد</button>`
+        : `<button data-do="restock">سالم است، به انبار برگردد</button>
+           <input class="note" placeholder="نام تعمیرکار / ایراد">
+           <button class="soft" data-do="repair">ارسال برای تعمیر</button>`}
+      <button class="red" data-do="scrap">غیرقابل استفاده</button>`;
+    card.onclick = async e => {
+      const button = e.target.closest('[data-do]');
+      if (!button) return;
+      // لمس اول تأیید می‌خواهد
+      if (!button.dataset.sure) {
+        button.dataset.sure = '1';
+        button.textContent = 'مطمئنی؟ دوباره بزن: ' + button.textContent;
+        return;
+      }
+      button.disabled = true;
+      try {
+        const cost = num(card.querySelector('.cost')?.value || '');
+        await run(db.rpc('inspect_defective_item', {
+          p_id: item.id, p_action: button.dataset.do, p_cost: cost,
+          p_account_id: card.querySelector('.account')?.value || null,
+          p_note: card.querySelector('.note')?.value || null
+        }));
+        await load();
+        say('✓ ثبت شد.');
+      } catch (err) {
+        say('خطا: ' + err.message);
+        button.disabled = false;
+        window.scrollTo(0, 0);
+      }
+    };
+    list.appendChild(card);
+  }
+}
+load().catch(e => say('خطا: ' + e.message));
+</script>
+<script src="js/home.js"></script>
+</body>
+</html>

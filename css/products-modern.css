@@ -1,0 +1,182 @@
+body {
+  background: #f4f1e8 !important;
+  color: #2f332a !important;
+  padding: 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+}
+
+.back {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  padding: 7px 14px !important;
+  margin-bottom: 8px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  background: #68784f !important;
+  color: #ffffff !important;
+  border: none !important;
+  text-decoration: none !important;
+}
+
+.header {
+  background: #ffffff !important;
+  border: 1px solid #e2ddd0 !important;
+  border-top: 6px solid #68784f !important;
+  border-radius: 12px !important;
+  padding: 12px 15px !important;
+  margin-bottom: 10px !important;
+  box-shadow: 0 2px 6px rgba(47, 51, 42, 0.04) !important;
+}
+
+.header h2 {
+  color: #2f332a !important;
+  font-size: 16px !important;
+  margin: 0 !important;
+}
+
+.header p {
+  margin: 3px 0 0 !important;
+  font-size: 11.5px !important;
+  color: #6f7368 !important;
+}
+
+.card {
+  background: #ffffff !important;
+  border: 1px solid #e2ddd0 !important;
+  border-radius: 12px !important;
+  padding: 10px 13px !important;
+  margin-bottom: 8px !important;
+  box-shadow: 0 2px 6px rgba(47, 51, 42, 0.03) !important;
+}
+
+.card h3 {
+  color: #2f332a !important;
+  font-size: 13.5px !important;
+  margin: 0 0 6px !important;
+}
+
+button,
+.card button {
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 7px 12px !important;
+  margin: 3px 4px 2px 0 !important;
+  border-radius: 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  background: #68784f !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#clear-barcode-queue {
+  background: #f4f1e8 !important;
+  color: #484d40 !important;
+  border: 1px solid #d8d3c5 !important;
+}
+
+#barcode-queue-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+
+#barcode-queue-list > div {
+  background: #f6f4ec !important;
+  border: 1px solid #e2ddd0 !important;
+  border-radius: 8px !important;
+  padding: 5px 9px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+}
+
+#barcode-queue-list button {
+  margin: 0 !important;
+  padding: 3px 7px !important;
+  font-size: 10.5px !important;
+  border-radius: 6px !important;
+  background: #fdecec !important;
+  color: #c62828 !important;
+}
+
+.product-table-wrapper {
+  border-radius: 10px !important;
+  border: 1px solid #e2ddd0 !important;
+  overflow-x: auto !important;
+  margin-top: 8px !important;
+}
+
+.product-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 11px !important;
+}
+
+.product-table th {
+  background: #68784f !important;
+  color: #ffffff !important;
+  padding: 7px 6px !important;
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+}
+
+.product-table td {
+  padding: 6px 5px !important;
+  font-size: 11px !important;
+  border-bottom: 1px solid #efece3 !important;
+  white-space: nowrap !important;
+}
+
+.product-table button {
+  min-width: auto !important;
+  padding: 4px 8px !important;
+  margin: 1px 2px !important;
+  font-size: 10.5px !important;
+  border-radius: 6px !important;
+}
+
+/* اصلاح دکمه‌های صفحه مدیریت کالاها */
+#toggle-add-product,
+#toggle-add-variant,
+#toggle-product-list,
+#toggle-inactive-products,
+#toggle-inactive-variants {
+  display: flex !important;
+  width: 100% !important;
+  justify-content: center !important;
+}
+
+/* دکمه‌های فرم ثبت و ویرایش */
+#save-product,
+#save-variant,
+#update-product,
+#update-variant,
+#cancel-edit,
+#cancel-product-edit {
+  display: flex !important;
+  width: 100% !important;
+  margin: 8px 0 !important;
+  justify-content: center !important;
+}
+
+/* تفکیک کارت محصولات غیرفعال از فهرست اصلی */
+#inactive-products-content {
+  margin-top: 12px;
+  padding: 10px;
+  background: #f8f7f2;
+  border: 1px solid #e2ddd0;
+  border-radius: 10px;
+}
+
