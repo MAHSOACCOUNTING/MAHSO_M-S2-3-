@@ -229,7 +229,7 @@ button.login-button:disabled { opacity: 0.65; }
 
         button.textContent = "ورود انجام شد";
         message.textContent = "ورود موفق بود. خوش آمدید!";
-        window.location.href = "dashboard.html";
+        showWelcome();
 
       } catch (error) {
         message.textContent = "خطا در ورود: " + persianError(error);
@@ -239,5 +239,14 @@ button.login-button:disabled { opacity: 0.65; }
     });
   </script>
 
+<script>
+function showWelcome() {
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;background:#16301c;color:#f6d98b";
+  d.innerHTML = '<img src="icon-512.png" alt="" style="width:70vw;max-width:320px;border-radius:50%"><div dir="rtl" style="font-size:22px;font-weight:bold;line-height:2">به برنامه حسابداری ماه‌سو خوش آمدید</div>';
+  document.body.appendChild(d);
+  setTimeout(function () { window.location.href = "dashboard.html"; }, 2500);
+}
+</script>
 </body>
 </html>
