@@ -132,4 +132,3 @@
     window.mahsoToastAuto(message);
   };
 })();
-(function(){var s=document.createElement('script');s.src='js/app-lock.js?v=1';document.head.appendChild(s);})();
