@@ -391,3 +391,95 @@
     window.updateVariantSummary(row);
   });
 })();
+
+/* شماره تأمین‌کننده دقیقاً ۱۱ رقم + پاک شدن فرم بعد از ذخیره پیش‌نویس */
+(function () {
+  'use strict';
+
+  var input = document.getElementById('supplier-phone');
+  var saveButton = document.getElementById('save-draft');
+
+  function toDigits(v) {
+    return String(v || '')
+      .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[^0-9]/g, '');
+  }
+
+  function fixed() {
+    var d = toDigits(input.value);
+    if (/^989\d{9}$/.test(d)) return '0' + d.slice(2);
+    if (/^00989\d{9}$/.test(d)) return '0' + d.slice(4);
+    if (/^9\d{9}$/.test(d)) return '0' + d;
+    return d;
+  }
+
+  function valid() {
+    var n = toDigits(input.value).length;
+    return n === 0 || n === 11;
+  }
+
+  if (input && saveButton) {
+    input.setAttribute('inputmode', 'numeric');
+
+    var hint = document.createElement('div');
+    hint.style.cssText = 'font-size:11px;margin-top:4px;min-height:16px';
+    input.insertAdjacentElement('afterend', hint);
+
+    var originalUpdate = window.updateSaveDraftButton;
+    window.updateSaveDraftButton = function () {
+      originalUpdate();
+      var b = document.getElementById('save-draft');
+      if (b && !valid()) b.disabled = true;
+    };
+
+    var sync = function () {
+      if (document.activeElement !== input && toDigits(input.value).length) {
+        var f = fixed();
+        if (f !== input.value) input.value = f;
+      }
+      var n = toDigits(input.value).length;
+      if (n === 0) {
+        hint.textContent = '';
+      } else if (n === 11) {
+        hint.textContent = '✓ شماره کامل است';
+        hint.style.color = '#388e3c';
+      } else {
+        hint.textContent = 'شماره باید ۱۱ رقم باشد (' + n.toLocaleString('fa-IR') + ' از ۱۱)';
+        hint.style.color = '#b83d35';
+      }
+      window.updateSaveDraftButton();
+    };
+
+    input.addEventListener('input', function () {
+      var d = toDigits(input.value);
+      if (input.value !== d) input.value = d;
+      sync();
+    });
+    input.addEventListener('blur', sync);
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#save-draft');
+      if (b && !valid()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showMessage('شماره تلفن تأمین‌کننده باید دقیقاً ۱۱ رقم باشد.', 'error');
+      }
+    }, true);
+
+    setInterval(sync, 300);
+    sync();
+  }
+
+  var box = document.getElementById('message');
+  if (box) {
+    new MutationObserver(function () {
+      if (box.className.indexOf('success') > -1 &&
+          box.textContent.indexOf('پیش‌نویس با موفقیت ذخیره شد') > -1) {
+        clearForm();
+        showMessage('پیش‌نویس ذخیره شد و به فهرست پیش‌نویس‌ها اضافه شد. فرم برای فاکتور بعدی آماده است.', 'success');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }).observe(box, { childList: true, characterData: true, subtree: true, attributes: true });
+  }
+})();
