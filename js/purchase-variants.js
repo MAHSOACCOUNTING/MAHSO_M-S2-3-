@@ -319,3 +319,75 @@
   window.openVariantModal = openModal;
   window.saveVariantAllocation = saveAllocations;
 })();
+
+/* ظاهر شکیل‌تر ردیف‌های خرید: تنوع‌ها بر اساس رنگ گروه‌بندی می‌شوند */
+(function () {
+  'use strict';
+
+  var style = document.createElement('style');
+  style.textContent =
+    '.item-table .variant-summary{min-width:215px;margin-top:8px;line-height:1.6}' +
+    '.vs-head{font-weight:bold;font-size:11px;margin-bottom:6px}' +
+    '.vs-head.ok{color:#42633b}.vs-head.bad{color:#963c34}' +
+    '.vs-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:6px}' +
+    '.vs-group b{font-size:11px;color:#52664d;background:#e9eee5;border-radius:6px;padding:2px 8px}' +
+    '.vs-chip{font-size:10.5px;background:#f6f7f2;border:1px solid #e1e5d9;border-radius:6px;padding:1px 6px;direction:ltr;white-space:nowrap}' +
+    '.item-table tbody tr{border-bottom:2px solid #e5e8df}' +
+    '.item-table tbody tr:nth-child(even){background:#fafbf7}' +
+    '.item-table .item-gross{font-weight:bold;color:#52664d;direction:ltr;text-align:right}' +
+    '.item-table .manage-variants{width:100%}';
+  document.head.appendChild(style);
+
+  var ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'XXXL', '4XL', '5XL'];
+
+  function rank(size) {
+    var s = String(size || '').toUpperCase().replace(/\s/g, '');
+    var i = ORDER.indexOf(s);
+    if (i >= 0) return i;
+    var n = parseFloat(s);
+    return isNaN(n) ? 999 : 100 + n;
+  }
+
+  function fa(n) { return Number(n || 0).toLocaleString('fa-IR'); }
+
+  window.updateVariantSummary = function (row) {
+    var box = row.querySelector('.variant-summary');
+    if (!box) return;
+
+    var list = row._variants || [];
+    var assigned = list.reduce(function (s, v) { return s + Number(v.quantity || 0); }, 0);
+    var total = numberValue(row.querySelector('.item-quantity').value);
+    var ok = assigned === total;
+
+    var groups = {};
+    var order = [];
+    list.forEach(function (v) {
+      var color = v.color || 'بدون رنگ';
+      if (!groups[color]) {
+        groups[color] = [];
+        order.push(color);
+      }
+      groups[color].push(v);
+    });
+
+    var html = '<div class="vs-head ' + (ok ? 'ok' : 'bad') + '">تخصیص: ' +
+      fa(assigned) + ' از ' + fa(total) + '</div>';
+
+    order.forEach(function (color) {
+      var items = groups[color].slice().sort(function (a, b) {
+        var d = rank(a.size) - rank(b.size);
+        return d !== 0 ? d : String(a.size || '').localeCompare(String(b.size || ''));
+      });
+      html += '<div class="vs-group"><b>' + escapeHtml(color) + '</b>' +
+        items.map(function (v) {
+          return '<span class="vs-chip">' + escapeHtml(v.size || '—') + ' × ' + fa(v.quantity) + '</span>';
+        }).join('') + '</div>';
+    });
+
+    box.innerHTML = html;
+  };
+
+  document.querySelectorAll('#items-container tr').forEach(function (row) {
+    window.updateVariantSummary(row);
+  });
+})();
