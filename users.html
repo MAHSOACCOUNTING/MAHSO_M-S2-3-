@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کاربران | ماه‌سو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#f4f1e8;color:#302f29;font:13px Tahoma,sans-serif;line-height:2}
+.card{background:#fffdf8;border:1px solid #e4ddce;border-radius:14px;padding:14px;margin-bottom:10px}
+input,button{width:100%;font:13px Tahoma;padding:11px;border-radius:10px;border:1px solid #d8d2c2;margin-top:8px}
+button{background:#596d43;color:#fff;border:0;font-weight:bold}
+button.gray{background:#eae8df;color:#3f4d30}
+button.red{background:#a7473d}
+.user{border-top:1px solid #eee8dd;padding:10px 0}
+.user .row{display:flex;gap:8px}
+.badge{float:left;font-size:11px;padding:0 10px;border-radius:20px;background:#e7f1e3;color:#42633b}
+.badge.off{background:#f9e8e5;color:#963c34}
+</style>
+<link rel="stylesheet" href="css/look.css">
+<script src="js/lock.js" defer></script>
+</head>
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div class="card"><button onclick="location.href='dashboard.html'">⌂ داشبورد</button></div>
+<div class="card">
+  <b>فروشنده جدید</b>
+  <input id="username" placeholder="نام کاربری (انگلیسی)" autocapitalize="none" autocomplete="off" dir="ltr">
+  <input id="password" type="text" placeholder="رمز (حداقل ۸ نویسه)" autocomplete="off" dir="ltr">
+  <button id="create">ساخت حساب</button>
+</div>
+<div class="card" id="message">در حال دریافت...</div>
+<div class="card"><b>فروشنده‌ها</b><div id="list"></div></div>
+<script src="js/lib/supabase.js?v=9"></script>
+<script src="js/supabase.js"></script><script src="js/staff.js"></script>
+<script>
+'use strict';
+const db = window.supabaseClient;
+const $ = id => document.getElementById(id);
+const say = text => $('message').textContent = text;
+
+async function call(body) {
+  const { data, error } = await db.functions.invoke('manage-users', { body });
+  if (error) throw new Error('ارتباط با تابع سرور برقرار نشد (manage-users)');
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+async function run(button, body, done) {
+  button.disabled = true;
+  say('در حال انجام...');
+  try {
+    await call(body);
+    await load();
+    say(done);
+  } catch (error) {
+    say(error.message);
+  }
+  button.disabled = false;
+}
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+async function load() {
+  const { users } = await call({ action: 'list' });
+  $('list').innerHTML = '';
+  if (!users.length) $('list').textContent = 'هنوز فروشنده‌ای ندارید.';
+  users.forEach(user => {
+    const box = make('div', 'user');
+    const name = make('b', '', user.username);
+    const badge = make('span', 'badge' + (user.active ? '' : ' off'), user.active ? 'فعال' : 'قطع');
+    const input = make('input');
+    input.placeholder = 'رمز جدید';
+    input.dir = 'ltr';
+    input.hidden = true;
+    const row = make('div', 'row');
+    const change = make('button', 'gray', 'تغییر رمز');
+    const toggle = make('button', user.active ? 'red' : '', user.active ? 'قطع دسترسی' : 'وصل دسترسی');
+    change.onclick = () => {
+      if (input.hidden) {
+        input.hidden = false;
+        change.textContent = 'ذخیره رمز';
+        input.focus();
+        return;
+      }
+      run(change, { action: 'password', id: user.id, password: input.value }, '✓ رمز ' + user.username + ' تغییر کرد.');
+    };
+    toggle.onclick = () => {
+      if (user.active && !toggle.dataset.sure) {
+        toggle.dataset.sure = '1';
+        toggle.textContent = 'مطمئنی؟';
+        return;
+      }
+      run(toggle, { action: 'active', id: user.id, active: !user.active },
+        user.active ? '✓ دسترسی قطع شد.' : '✓ دسترسی وصل شد.');
+    };
+    row.append(change, toggle);
+    box.append(name, badge, input, row);
+    $('list').append(box);
+  });
+}
+
+$('create').onclick = async () => {
+  const username = $('username').value.trim().toLowerCase();
+  const password = $('password').value;
+  $('create').disabled = true;
+  say('در حال ساخت...');
+  try {
+    await call({ action: 'create', username, password });
+    $('username').value = $('password').value = '';
+    await load();
+    say('✓ حساب ' + username + ' ساخته شد.');
+  } catch (error) {
+    say(error.message);
+  }
+  $('create').disabled = false;
+};
+
+(async () => {
+  if (!await checkLogin()) return location.replace('index.html');
+  try { await load(); say('آماده'); }
+  catch (error) { say(error.message); }
+})();
+</script>
+<script src="js/home.js"></script>
+</body>
+</html>
