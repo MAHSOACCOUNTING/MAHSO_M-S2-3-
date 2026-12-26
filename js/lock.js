@@ -3,6 +3,7 @@
   const store = localStorage;
   let box = null;
   let busy = false;
+  let message = null;
   const b64 = (a) => btoa(String.fromCharCode(...new Uint8Array(a)));
   const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const rand = () => crypto.getRandomValues(new Uint8Array(32));
@@ -29,7 +30,7 @@
       await navigator.credentials.get({ publicKey: { challenge: rand(), userVerification: "required",
         allowCredentials: [{ type: "public-key", id: bytes(store.getItem("mahso_finger")) }] } });
       unlock();
-    } catch (e) { if (auto !== true) alert("اثر انگشت تأیید نشد"); }
+    } catch (e) { if (auto !== true && message) message.textContent = "اثر انگشت تأیید نشد، دوباره لمس کنید"; }
     busy = false;
   }
   async function enroll(btn) {
@@ -41,26 +42,46 @@
       store.setItem("mahso_finger", b64(c.rawId));
       btn.remove();
       sessionStorage.setItem("mahso_open", "1");
-      alert("اثر انگشت فعال شد");
-    } catch (e) { alert("فعال نشد: " + e.name); }
+      (window.mahsoToast || alert)("اثر انگشت فعال شد");
+    } catch (e) { (window.mahsoToast || alert)("فعال نشد: " + e.name, "error"); }
   }
-  function button(text, onClick) {
-    const b = document.createElement("button");
+  const FINGER = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .13-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
+  function el(tag, css, text) {
+    const node = document.createElement(tag);
+    node.style.cssText = css;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function button(text, css, onClick) {
+    const b = el("button", "width:auto;margin:0;cursor:pointer;font-family:Tahoma,sans-serif;font-weight:bold;" + css, text);
     b.type = "button";
-    b.textContent = text;
-    b.style.cssText = "padding:14px 28px;border:0;border-radius:12px;background:#f6d98b;color:#16301c;font-size:17px;font-weight:bold";
     b.onclick = () => onClick(b);
     return b;
   }
   function lock() {
     store.setItem("mahso_locked", "1");
     if (box) return;
-    box = document.createElement("div");
+    box = el("div", "position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font-family:Tahoma,sans-serif;background:radial-gradient(circle at 50% 25%,#2c4a32,#132418 70%);color:#f6edd2");
     box.dir = "rtl";
-    box.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#16301c;color:#f6d98b;font-size:20px";
-    box.append("برنامه قفل شد");
-    if (store.getItem("mahso_finger")) box.append(button("ورود با اثر انگشت", useFinger));
-    box.append(button("ورود با رمز", usePassword));
+
+    const logo = el("img", "width:92px;height:92px;border-radius:26px;box-shadow:0 12px 30px rgba(0,0,0,.4);margin-bottom:18px");
+    logo.src = "icon-192.png";
+    logo.alt = "";
+    logo.onerror = () => logo.remove();
+    box.append(logo,
+      el("div", "font-size:24px;font-weight:bold;color:#f6d98b;margin-bottom:8px", "ماه‌سو"),
+      el("div", "font-size:13px;opacity:.75;margin-bottom:42px", "برنامه قفل است"));
+
+    if (store.getItem("mahso_finger")) {
+      const finger = button("", "width:96px;height:96px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid #f6d98b;background:rgba(246,217,139,.1);color:#f6d98b;box-shadow:0 0 0 10px rgba(246,217,139,.07)", useFinger);
+      finger.innerHTML = FINGER;
+      finger.setAttribute("aria-label", "ورود با اثر انگشت");
+      box.append(finger,
+        el("div", "font-size:13px;margin-top:22px", "برای ورود، اثر انگشت را لمس کنید"));
+    }
+    message = el("div", "min-height:22px;font-size:12px;color:#ffb4a6;margin-top:8px");
+    box.append(message,
+      button("ورود با رمز", "margin-top:34px;padding:12px 34px;border-radius:30px;font-size:14px;background:transparent;border:1px solid rgba(246,237,210,.35);color:#f6edd2", usePassword));
     document.body.append(box);
     ask();
   }
@@ -88,7 +109,7 @@
   setInterval(check, 10000);
 
   if (!store.getItem("mahso_finger") && window.PublicKeyCredential && location.pathname.endsWith("dashboard.html")) {
-    const b = button("فعال‌سازی اثر انگشت", enroll);
+    const b = button("فعال‌سازی اثر انگشت", "padding:12px 20px;border:0;border-radius:30px;background:#f6d98b;color:#16301c;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25)", enroll);
     b.style.cssText += ";position:fixed;bottom:16px;left:16px;z-index:9999";
     document.body.append(b);
   }
