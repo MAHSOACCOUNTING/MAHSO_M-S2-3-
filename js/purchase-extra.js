@@ -1,3 +1,32 @@
+// کادر تأیید با ظاهر برنامه
+function mahsoAsk({ icon, title, text, ok, cancel, danger }) {
+  return new Promise(done => {
+    const make = (tag, css, content) => {
+      const node = document.createElement(tag);
+      node.style.cssText = css;
+      if (content) node.textContent = content;
+      return node;
+    };
+    const back = make('div', 'position:fixed;inset:0;z-index:10000;background:rgba(25,29,22,.6);display:flex;align-items:center;justify-content:center;padding:24px');
+    const card = make('div', 'width:100%;max-width:330px;background:#fffdf8;border-radius:22px;padding:22px 18px 18px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.3);direction:rtl');
+    const badge = make('div', 'width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:#edf0e3;display:flex;align-items:center;justify-content:center;font-size:27px', icon);
+    const head = make('div', 'font-size:16px;font-weight:bold;color:#3f4d30;margin-bottom:8px', title);
+    const body = make('div', 'font-size:12.5px;line-height:2;color:#66665b;margin-bottom:18px', text);
+    const actions = make('div', 'display:flex;gap:10px');
+    const button = (label, css, value) => {
+      const b = make('button', 'flex:1;width:auto;margin:0;padding:12px;border-radius:13px;font:bold 13px Tahoma,sans-serif;' + css, label);
+      b.type = 'button';
+      b.onclick = () => { back.remove(); done(value); };
+      actions.appendChild(b);
+    };
+    button(ok, 'border:0;color:#fff;background:#596d43', true);
+    button(cancel, danger ? 'border:1px solid #e3c3bd;color:#a7473d;background:#fbefed' : 'border:1px solid #ddd7c8;color:#55584c;background:#f1efe6', false);
+    card.append(badge, head, body, actions);
+    back.appendChild(card);
+    document.body.appendChild(back);
+  });
+}
+
 // دسته‌بندی هنگام خرید + دکمه اصلاح فاکتور تأییدشده
 (function () {
   const client = window.supabaseClient;
@@ -56,13 +85,16 @@
   decorate();
 
   async function reopen(id, button) {
-    if (!confirm('این فاکتور باطل می‌شود و همان اطلاعات به صورت پیش‌نویس برای ویرایش باز می‌شود. ادامه می‌دهید؟')) return;
+    const yes = await mahsoAsk({ icon: '✏️', title: 'اصلاح فاکتور خرید',
+      text: 'این فاکتور باطل می‌شود و همان اطلاعات به صورت پیش‌نویس برای ویرایش باز می‌شود.',
+      ok: 'ادامه', cancel: 'انصراف' });
+    if (!yes) return;
     button.disabled = true;
     const { data, error } = await client.rpc('reopen_purchase', { p_id: id });
     if (error) {
       button.disabled = false;
       showMessage('اصلاح ممکن نشد: ' + error.message, 'error');
-      alert('اصلاح ممکن نشد: ' + error.message);
+      if (window.mahsoToast) mahsoToast('اصلاح ممکن نشد: ' + error.message, 'error');
       return;
     }
     await loadBaseData();
@@ -157,7 +189,10 @@
     let data = null;
     try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (data) {
-      if (confirm('یک فاکتور خرید ذخیره‌نشده دارید. بازیابی شود؟ (لغو = پاک شود)')) {
+      const yes = await mahsoAsk({ icon: '📝', title: 'فاکتور ذخیره‌نشده',
+        text: 'یک فاکتور خرید نیمه‌کاره دارید. بازیابی شود؟',
+        ok: 'بازیابی', cancel: 'پاک شود', danger: true });
+      if (yes) {
         try { await restore(data); }
         catch (error) {
           showMessage('بازیابی ناموفق بود، صفحه را دوباره باز کنید: ' + error.message, 'error');
