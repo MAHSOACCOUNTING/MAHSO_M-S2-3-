@@ -40,7 +40,7 @@ const $ = id => document.getElementById(id);
 const say = text => $('message').textContent = text;
 
 async function call(body) {
-  const { data, error } = await db.functions.invoke('manage-users', { body });
+  const { data, error } = await db.functions.invoke('super-responder', { body });
   if (error) throw new Error('ارتباط با تابع سرور برقرار نشد (manage-users)');
   if (data.error) throw new Error(data.error);
   return data;
