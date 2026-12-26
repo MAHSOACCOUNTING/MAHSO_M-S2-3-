@@ -50,10 +50,11 @@ function mahsoAsk({ icon, title, text, ok, cancel, danger }) {
       if (!input) return;
       const select = document.createElement('select');
       select.className = 'item-category';
-      select.style.marginTop = '6px';
+      select.style.cssText = 'margin:0;min-width:130px';
       select.add(new Option('دسته‌بندی', ''));
       CATEGORIES.forEach(c => select.add(new Option(c, c)));
-      input.parentElement.appendChild(select);
+      // دسته‌بندی در ستون قیمت فروش می‌نشیند (قیمت فروش در مدیریت تنوع‌ها ثبت می‌شود)
+      row.querySelector('.sale-display').parentElement.prepend(select);
       input.addEventListener('input', () => fill(row));
       select.addEventListener('change', () => { select.dataset.chosen = select.value; save(); });
       fill(row);
@@ -75,6 +76,12 @@ function mahsoAsk({ icon, title, text, ok, cancel, danger }) {
       else saved.push({ id: p.id, name: p.name, category: w.category });
     }
   }
+
+  items.closest('table').querySelector('thead th:nth-child(5)').textContent = 'دسته‌بندی';
+  // فقط هشدار فروش زیر بهای تمام‌شده دیده شود
+  const style = document.createElement('style');
+  style.textContent = '.sale-display{display:none}.sale-display:has(.sale-warn){display:block}';
+  document.head.appendChild(style);
 
   new MutationObserver(decorate).observe(items, { childList: true });
   document.getElementById('save-draft').addEventListener('click', save, true);
