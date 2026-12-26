@@ -19,6 +19,8 @@ td button{margin:0;padding:6px 4px;font-size:11px}
 input,button{width:100%;font:12px Tahoma;padding:8px;border-radius:9px;border:1px solid #d8d2c2;margin-top:5px}
 button{background:#596d43;color:#fff;border:0}
 button.red{background:#a7473d}
+tr.detail td{background:#f4f1e6;text-align:right}
+.item{padding:5px 0;border-bottom:1px dashed #d8d2c2}
 </style>
 <link rel="stylesheet" href="css/look.css">
 <script src="js/lock.js" defer></script>
@@ -34,6 +36,39 @@ button.red{background:#a7473d}
 const db = window.supabaseClient;
 const say = t => document.getElementById('message').textContent = t;
 const PAGE = 5;
+const fa = n => Number(n || 0).toLocaleString('fa-IR');
+
+// متن جزئیات فاکتور: طرف حساب و اقلام
+async function details(sale, r) {
+  const one = async query => { const { data, error } = await query; if (error) throw error; return data; };
+  const items = await one(db.from(sale ? 'sale_items' : 'purchase_items')
+    .select(sale ? 'product_id,variant_id,quantity,unit_price,item_discount'
+                 : 'product_id,variant_id,quantity,unit_cost,discount_amount')
+    .eq(sale ? 'sale_id' : 'purchase_id', r.id));
+  const byId = async (table, columns, ids) => {
+    ids = [...new Set(ids.filter(Boolean))];
+    const rows = ids.length ? await one(db.from(table).select(columns).in('id', ids)) : [];
+    return new Map(rows.map(x => [x.id, x]));
+  };
+  const products = await byId('products', 'id,name', items.map(i => i.product_id));
+  const variants = await byId('product_variants', 'id,color,size', items.map(i => i.variant_id));
+  const partyId = sale ? r.customer_id : r.supplier_id;
+  const party = (await byId(sale ? 'customers' : 'suppliers',
+    sale ? 'id,full_name' : 'id,name', [partyId])).get(partyId);
+
+  const lines = [(sale ? 'مشتری: ' : 'تأمین‌کننده: ') +
+    (party ? (sale ? party.full_name : party.name) : 'ثبت نشده')];
+  items.forEach(i => {
+    const v = variants.get(i.variant_id) || {};
+    const discount = sale ? i.item_discount : i.discount_amount;
+    const name = [(products.get(i.product_id) || {}).name || 'کالای نامشخص',
+      v.color, v.size && 'سایز ' + v.size].filter(Boolean).join('، ');
+    lines.push(`${name} | ${fa(i.quantity)} عدد × ${fa(sale ? i.unit_price : i.unit_cost)}` +
+      (Number(discount) ? ` | تخفیف ${fa(discount)}` : ''));
+  });
+  if (!items.length) lines.push('بدون قلم');
+  return lines;
+}
 
 async function section(kind, title) {
   const sale = kind === 'sales';
@@ -76,6 +111,35 @@ async function section(kind, title) {
         await load();
       };
       body.appendChild(tr);
+
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.textContent = 'جزئیات';
+      cells[0].append(more);
+      more.onclick = async () => {
+        if (tr.nextElementSibling && tr.nextElementSibling.classList.contains('detail')) {
+          tr.nextElementSibling.remove();
+          return;
+        }
+        more.disabled = true;
+        try {
+          const lines = await details(sale, r);
+          const row = document.createElement('tr');
+          row.className = 'detail';
+          const cell = row.insertCell();
+          cell.colSpan = 4;
+          lines.forEach(text => {
+            const line = document.createElement('div');
+            line.className = 'item';
+            line.textContent = text;
+            cell.appendChild(line);
+          });
+          tr.after(row);
+        } catch (error) {
+          mahsoToast('خطا در دریافت جزئیات: ' + error.message, 'error');
+        }
+        more.disabled = false;
+      };
     });
     if (!rows.length) body.innerHTML = '<tr><td colspan="4">فاکتوری نیست.</td></tr>';
     const pager = box.querySelector('.pager');
@@ -89,7 +153,7 @@ async function section(kind, title) {
 
   async function load() {
     const { data, error } = await db.from(kind)
-      .select(`id,total_amount,posted_at,${sale ? 'sale_number' : 'purchase_number'}`)
+      .select(`id,total_amount,posted_at,${sale ? 'sale_number,customer_id' : 'purchase_number,supplier_id'}`)
       .eq('status', 'posted').order('posted_at', { ascending: false });
     if (error) return say('خطا: ' + error.message);
     rows = data;
