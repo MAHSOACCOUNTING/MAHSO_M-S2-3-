@@ -867,6 +867,9 @@ productsCache = data.map(product => ({
         .eq("is_active", false);
 
     if (inactiveVariantsError) throw inactiveVariantsError;
+    // تنوع خالیِ پیش‌فرض برای کالایی که رنگ و سایز دارد نمایش داده نمی‌شود
+    const shownInactive = inactiveVariants.filter(v => v.color || v.size ||
+      ![...variants, ...inactiveVariants].some(o => o.product_id === v.product_id && (o.color || o.size)));
 let inactiveProductVariants = [];
 
 if (inactiveProducts.length > 0) {
@@ -992,15 +995,15 @@ const inactiveVariantList =
 inactiveVariantList.innerHTML = "";
 
 inactiveProductsCache = [...data, ...inactiveProducts];
-inactiveVariantsCache = inactiveVariants || [];
+inactiveVariantsCache = shownInactive;
 
-if (inactiveVariants.length === 0) {
+if (shownInactive.length === 0) {
   inactiveVariantList.innerHTML =
     '<tr><td colspan="10">تنوع غیرفعالی وجود ندارد.</td></tr>';
 } else {
   let inactiveVariantRowNumber = 0;
 
-  inactiveVariants.forEach(variant => {
+  shownInactive.forEach(variant => {
     inactiveVariantRowNumber++;
 
     const product = [...data, ...inactiveProducts].find(
@@ -1083,6 +1086,9 @@ if (data.length === 0) {
       }
       return true;
     });
+
+    // همه تنوع‌ها ناموجودند: فقط در فهرست غیرفعال‌ها دیده شود
+    if (!productVariants.length && inactiveVariants.some(v => v.product_id === product.id)) return;
 
     const rows = productVariants.length ? productVariants : [null];
 
@@ -1322,5 +1328,6 @@ document.getElementById("clear-barcode-queue")
 </script>
 <script src="js/label-price.js?v=4"></script>
 <script src="js/home.js"></script>
+<script src="js/pager.js"></script>
 </body>
 </html>
