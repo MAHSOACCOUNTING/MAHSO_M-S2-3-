@@ -84,3 +84,112 @@
   }
   new MutationObserver(addButtons).observe(posted, { childList: true });
 })();
+
+// ذخیره خودکار فرم خرید روی همین گوشی تا زمان «ذخیره پیش‌نویس»
+(function () {
+  const KEY = 'mahso_purchase_backup';
+  const fields = ['supplier-name', 'supplier-phone', 'supplier-notes', 'notes', 'shared-expenses'];
+  const rows = () => [...el('items-container').querySelectorAll('tr')];
+  let last = '';
+
+  function snapshot() {
+    return JSON.stringify({
+      id: currentPurchaseId,
+      number: el('purchase-number').value,
+      date: el('purchase-date-gregorian').value,
+      fields: fields.map(f => el(f).value),
+      items: rows().map(row => ({
+        product_name: row.querySelector('.product-name').value,
+        quantity: numberValue(row.querySelector('.item-quantity').value),
+        unit_cost: numberValue(row.querySelector('.item-cost').value),
+        discount_amount: numberValue(row.querySelector('.item-discount').value),
+        allocations: row._variants || [],
+        category: (row.querySelector('.item-category') || {}).value || ''
+      })),
+      payments: getPaymentValues()
+    });
+  }
+
+  function store() {
+    if (el('form-view').classList.contains('hidden') || !hasFormData()) return;
+    const now = snapshot();
+    if (now === last) return;
+    last = now;
+    try { localStorage.setItem(KEY, now); } catch (e) {}
+  }
+
+  function forget() {
+    localStorage.removeItem(KEY);
+    last = snapshot();
+  }
+
+  async function restore(data) {
+    let id = data.id;
+    if (id) {
+      const { data: p, error } = await supabaseClient.from('purchases').select('status').eq('id', id).maybeSingle();
+      if (error) throw error;
+      if (p && p.status !== 'draft') return forget();
+      if (!p) id = null;
+    }
+    currentPurchaseId = id;
+    el('purchase-number').value = id ? data.number : '';
+    if (data.date) setPurchaseDate(data.date);
+    fields.forEach((f, i) => el(f).value = data.fields[i]);
+    el('items-container').innerHTML = '';
+    el('payments-container').innerHTML = '';
+    itemCounter = 0;
+    paymentCounter = 0;
+    data.items.forEach(item => addItem(item));
+    data.payments.forEach(payment => addPayment(payment));
+    setView('form-view');
+    await new Promise(done => setTimeout(done, 0));
+    rows().forEach((row, i) => {
+      const select = row.querySelector('.item-category');
+      const category = data.items[i].category;
+      if (select && category) select.value = select.dataset.chosen = category;
+    });
+    calculateTotals();
+    last = snapshot();
+    showMessage('فاکتور ذخیره‌نشده بازیابی شد. برای ثبت، «ذخیره پیش‌نویس» را بزنید.', 'info');
+  }
+
+  async function start() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (data) {
+      if (confirm('یک فاکتور خرید ذخیره‌نشده دارید. بازیابی شود؟ (لغو = پاک شود)')) {
+        try { await restore(data); }
+        catch (error) {
+          showMessage('بازیابی ناموفق بود، صفحه را دوباره باز کنید: ' + error.message, 'error');
+          return;
+        }
+      } else forget();
+    }
+
+    // فرم تازه یا بارگذاری‌شده، تا وقتی تغییر نکند ذخیره نمی‌شود
+    for (const name of ['clearForm', 'loadPurchase']) {
+      const original = window[name];
+      window[name] = function (...args) {
+        const result = original.apply(this, args);
+        if (result && result.then) return result.then(value => { last = snapshot(); return value; });
+        last = snapshot();
+        return result;
+      };
+    }
+    const show = window.showMessage;
+    window.showMessage = (message, type) => {
+      if (type === 'success' && message.includes('با موفقیت ذخیره شد')) forget();
+      show(message, type);
+    };
+    setInterval(store, 1000);
+    window.addEventListener('pagehide', store);
+    document.addEventListener('visibilitychange', store);
+  }
+
+  // منتظر آماده شدن فرم
+  const wait = setInterval(() => {
+    if (!el('items-container').querySelector('tr')) return;
+    clearInterval(wait);
+    start();
+  }, 200);
+})();
