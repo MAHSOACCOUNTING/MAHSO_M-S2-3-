@@ -1,0 +1,1333 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدیریت کالاها | ماه‌سو</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: #f4f1e8;
+  color: #34372f;
+  font-family: Tahoma, sans-serif;
+}
+
+.header, .card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid #e5e1d5;
+  margin-bottom: 20px;
+}
+
+.header h2, .card h3 { color: #68784f; }
+.header h2 { margin: 0; }
+.header p { color: #888; font-size: 13px; }
+
+.card h3 { font-size: 17px; margin-top: 0; }
+
+label {
+  display: block;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #e3e2d9;
+  border-radius: 9px;
+  background: #faf9f5;
+  font-size: 14px;
+  font-family: Tahoma, sans-serif;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #68784f;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  font-family: Tahoma, sans-serif;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.back {
+  display: inline-block;
+  color: #68784f;
+  text-decoration: none;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+#message, #variant-message, #edit-message,
+#edit-product-message {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #68784f;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.edit-box {
+  display: none;
+  background: #f5f3eb;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+#update-variant, #update-product {
+  background: #1976d2;
+}
+
+#cancel-edit, #cancel-product-edit {
+  background: #d32f2f;
+}
+
+.product-item {
+  padding: 12px;
+  border-bottom: 1px solid #e5e1d5;
+}
+
+.variant-row {
+  padding: 10px;
+  margin-top: 7px;
+  background: #f5f3eb;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.small-info {
+  font-size: 13px;
+  line-height: 2;
+}
+
+.price {
+  color: #68784f;
+  font-weight: bold;
+}
+
+/* جدول مدیریتی کالاها */
+.product-table-wrapper {
+  width: 100%;
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid #e5e1d5;
+  border-radius: 10px;
+  background: white;
+  direction: rtl;
+  -webkit-overflow-scrolling: touch;
+}
+
+.product-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 1250px;
+  width: 100%;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.product-table th,
+.product-table td {
+  padding: 11px 9px;
+  border-bottom: 1px solid #e5e1d5;
+  border-left: 1px solid #eeeae0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.product-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #68784f;
+  color: white;
+}
+
+.product-table tr:nth-child(even) {
+  background: #f8f7f2;
+}
+
+.product-table button {
+  width: auto;
+  min-width: 75px;
+  padding: 8px 10px;
+  margin: 2px;
+  font-size: 11px;
+  }
+  /* قالب چاپ برچسب ماه‌سو */
+@media print {
+  body {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body > *:not(#label-print-area) {
+  display: none !important;
+  }
+
+  #label-print-area,
+  #label-print-area * {
+    visibility: visible !important;
+  }
+
+  #label-print-area {
+    display: grid !important;
+    grid-template-columns: repeat(6, 30mm);
+    grid-auto-rows: 20mm;
+    gap: 2mm;
+    width: 190mm;
+    margin: 0 auto;
+    position: relative;
+top: auto;
+left: auto;
+transform: none;
+  }
+
+  .barcode-label {
+    width: 30mm;
+    height: 20mm;
+    box-sizing: border-box;
+    padding: 1mm;
+    margin: 0;
+    overflow: hidden;
+    text-align: center;
+    direction: rtl;
+    background: white;
+    color: black;
+    page-break-after: auto;
+    font-family: Tahoma, sans-serif;
+  }
+
+  .barcode-label svg {
+    display: block;
+    width: 27mm;
+    height: 9mm;
+    margin: 0 auto;
+  }
+
+  .barcode-label .label-code {
+    font-size: 7pt;
+    line-height: 3mm;
+  }
+
+  .barcode-label .label-name {
+    font-size: 7pt;
+    font-weight: bold;
+    line-height: 3mm;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .barcode-label .label-details {
+    font-size: 6pt;
+    line-height: 2.5mm;
+  }
+
+    @page {
+    size: A4 portrait;
+    margin: 5mm;
+  }
+  }
+</style>
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/products-modern.css?v=7">
+<script src="js/lock.js" defer></script>
+</head>
+
+<body>
+<script src="js/mahso-ui-fix.js?v=1"></script>
+<div id="label-print-area" style="display:none;"></div>
+
+<div class="header">
+  <h2>مدیریت کالاها</h2>
+  <p>ثبت و مدیریت محصولات پوشاک ماه‌سو</p>
+</div>
+
+  <div id="edit-product-form" class="edit-box">
+    <h3>ویرایش کالا</h3>
+
+    <label>نام کالا</label>
+    <input type="text" id="edit-product-name">
+
+    <label>دسته‌بندی</label>
+    <select id="edit-product-category">
+      <option value="">بدون دسته</option>
+      <option value="مردانه">مردانه</option>
+      <option value="زنانه">زنانه</option>
+      <option value="اکسسوری">اکسسوری</option>
+      <option value="سایر">سایر</option>
+    </select>
+
+    <button type="button" id="update-product">ذخیره تغییرات</button>
+    <button type="button" id="cancel-product-edit">انصراف</button>
+
+    <div id="edit-product-message"></div>
+  </div>
+
+  <div id="message"></div>
+</div>
+
+
+<!-- فهرست کالاها -->
+<div class="card">
+  <button type="button" id="toggle-product-list">
+    نمایش فهرست کالاها +
+  </button>
+
+<div id="product-list-content" style="display:none;">
+
+    <div id="edit-variant-form" class="edit-box">
+      <h3>ویرایش تنوع کالا</h3>
+
+      <label>رنگ</label>
+      <input type="text" id="edit-color">
+
+      <label>سایز</label>
+      <input type="text" id="edit-size">
+
+      <label>قیمت فروش (تومان)</label>
+      <input type="text" inputmode="numeric" id="edit-sale-price" min="1" oninput="formatSalePriceInput(this)">
+
+      <label>بارکد</label>
+      <input type="text" id="edit-barcode">
+
+      <button type="button" id="update-variant">ذخیره تغییرات</button>
+      <button type="button" id="cancel-edit">انصراف</button>
+
+      <div id="edit-message"></div>
+    </div>
+<div style="
+  margin:12px 0;
+  padding:12px;
+  background:#e8e5da;
+  border-radius:8px;
+  text-align:center;
+">
+  <div id="barcode-queue-count" style="margin-bottom:10px;">
+    تعداد برچسب‌های انتخاب‌شده: ۰
+  </div>
+<div id="barcode-queue-list" style="
+  margin-top:12px;
+  text-align:right;
+  font-size:13px;
+"></div>
+  <button type="button" id="print-selected-barcodes">
+    چاپ برچسب‌های انتخاب‌شده
+  </button>
+
+  <button type="button" id="clear-barcode-queue">
+    پاک کردن فهرست چاپ
+  </button>
+</div>
+<div class="product-table-wrapper">
+  <table class="product-table">
+    <thead>
+      <tr>
+        <th>ردیف</th>
+        <th>نام کالا</th>
+        <th>دسته</th>
+        <th>رنگ</th>
+        <th>سایز</th>
+        <th>موجودی</th>
+        <th>بارکد</th>
+        <th>چاپ بارکد</th>
+        <th>میانگین خرید</th>
+        <th>قیمت فروش</th>
+        <th>ویرایش محصول</th>
+      </tr>
+    </thead>
+    <tbody id="product-list">
+      <tr>
+        <td colspan="12">هنوز کالایی نمایش داده نشده است.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+    <div class="card">
+      <button type="button" id="toggle-inactive-products">
+        نمایش محصولات غیرفعال
+      </button>
+
+      <div id="inactive-products-content" style="display:none;">
+
+  <div class="product-table-wrapper">
+    <table class="product-table">
+      <thead>
+        <tr>
+          <th>ردیف</th>
+          <th>نام کالا</th>
+          <th>دسته</th>
+          <th>رنگ</th>
+          <th>سایز</th>
+          <th>موجودی</th>
+          <th>بارکد</th>
+          <th>چاپ بارکد</th>
+          <th>میانگین خرید</th>
+          <th>قیمت فروش</th>
+          <th>ویرایش محصول</th>
+          <th>فعال‌سازی مجدد</th>
+        </tr>
+      </thead>
+
+      <tbody id="inactive-product-list">
+        <tr>
+          <td colspan="12">در حال بارگذاری...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+      </div>
+</div>
+    </div>
+</div>
+
+<!-- تنوع‌های غیرفعال -->
+<div class="card">
+  <button type="button" id="toggle-inactive-variants">
+    نمایش تنوع‌های غیرفعال
+  </button>
+
+<div id="inactive-variants-content" style="display:none;">
+
+  <input
+    type="text"
+    id="inactive-variant-search"
+    placeholder="جستجوی نام کالا، رنگ، سایز، کد یا بارکد..."
+  >
+
+<div class="product-table-wrapper" style="margin-top:12px;">
+  <table class="product-table">
+    <thead>
+      <tr>
+        <th>ردیف</th>
+        <th>نام کالا</th>
+        <th>دسته</th>
+        <th>رنگ</th>
+        <th>سایز</th>
+        <th>کد تنوع</th>
+        <th>بارکد</th>
+        <th>قیمت فروش</th>
+        <th>موجودی</th>
+        <th>عملیات</th>
+      </tr>
+    </thead>
+    <tbody id="inactive-variant-search-results">
+      <tr>
+        <td colspan="10">برای جستجو، بخشی از مشخصات تنوع را وارد کن.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="
+  margin-top:25px;
+  padding:12px;
+  background:#e8e5da;
+  border-radius:8px;
+  border-top:2px solid #687b50;
+  font-weight:bold;
+  text-align:center;
+">
+  فهرست کامل تنوع‌های غیرفعال
+</div>
+
+<div class="product-table-wrapper" style="margin-top:15px;">
+  <table class="product-table">
+    <thead>
+      <tr>
+        <th>ردیف</th>
+        <th>نام کالا</th>
+        <th>دسته</th>
+        <th>رنگ</th>
+        <th>سایز</th>
+        <th>کد تنوع</th>
+        <th>بارکد</th>
+        <th>قیمت فروش</th>
+        <th>موجودی</th>
+        <th>عملیات</th>
+      </tr>
+    </thead>
+    <tbody id="inactive-variant-list">
+      <tr>
+        <td colspan="10">در حال بارگذاری...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+</div>
+
+<script src="js/lib/supabase.js?v=9"></script>
+  <script src="js/JsBarcode.all.min.js"></script>
+<script src="js/supabase.js"></script><script src="js/staff.js"></script>
+
+<script>
+let editingVariantId = null;
+let editingProductId = null;
+  let productsCache = [];
+let inactiveProductsCache = [];
+let inactiveVariantsCache = [];
+  let selectedBarcodeLabels = [];
+function addBarcodeLabelToQueue(variantId, quantity = 1) {
+  const variant = productsCache
+    .flatMap(product => (product.product_variants || []).map(v => ({
+      ...v,
+      product_name: product.name
+    })))
+    .find(v => v.id === variantId);
+
+  if (!variant) {
+    mahsoToast("اطلاعات تنوع کالا پیدا نشد.",'error');
+    return;
+  }
+
+  if (!variant.barcode) {
+    mahsoToast("برای این تنوع هنوز بارکد ثبت نشده است.",'warning');
+    return;
+  }
+
+ const count = Number(quantity);
+
+if (!Number.isSafeInteger(count) || count < 1) {
+  mahsoToast("تعداد برچسب باید عدد صحیح و بیشتر از صفر باشد.",'warning');
+  return;
+}
+
+for (let i = 0; i < count; i++) {
+  selectedBarcodeLabels.push(variant);
+}
+
+renderBarcodeQueue();
+
+showToast(count + " برچسب به فهرست چاپ اضافه شد.");
+  }
+  function printSelectedBarcodes() {
+  if (selectedBarcodeLabels.length === 0) {
+    mahsoToast("هنوز هیچ برچسبی برای چاپ انتخاب نشده است.",'warning');
+    return;
+  }
+
+  if (typeof JsBarcode === "undefined") {
+    mahsoToast("کتابخانه بارکد بارگذاری نشده است.",'error');
+    return;
+  }
+
+  const printArea = document.getElementById("label-print-area");
+  printArea.innerHTML = "";
+
+  selectedBarcodeLabels.forEach(variant => {
+    const label = document.createElement("div");
+    label.className = "barcode-label";
+
+    const barcodeSvg = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg"
+    );
+
+    JsBarcode(barcodeSvg, String(variant.barcode), {
+      format: "CODE128",
+      displayValue: false,
+      margin: 0,
+      height: 35
+    });
+
+    const code = document.createElement("div");
+    code.className = "label-code";
+    code.textContent = variant.variant_code || "";
+
+    const name = document.createElement("div");
+    name.className = "label-name";
+    name.textContent = variant.product_name || "";
+
+    const details = document.createElement("div");
+    details.className = "label-details";
+    details.textContent =
+      "رنگ: " + (variant.color || "-") +
+      " | سایز: " + (variant.size || "-");
+
+    label.appendChild(barcodeSvg);
+    label.appendChild(code);
+    label.appendChild(name);
+    label.appendChild(details);
+
+    printArea.appendChild(label);
+  });
+
+  window.print();
+  }
+ function renderBarcodeQueue() {
+  const count = document.getElementById("barcode-queue-count");
+  const list = document.getElementById("barcode-queue-list");
+
+  count.textContent =
+    "تعداد برچسب‌های انتخاب‌شده: " + selectedBarcodeLabels.length;
+
+  list.innerHTML = "";
+
+  selectedBarcodeLabels.forEach((variant, index) => {
+    const row = document.createElement("div");
+
+    row.style.padding = "8px";
+    row.style.marginTop = "6px";
+    row.style.background = "#f5f3eb";
+    row.style.borderRadius = "7px";
+
+    const info = document.createElement("span");
+    info.textContent =
+      (variant.product_name || "کالای نامشخص") +
+      " | " + (variant.color || "-") +
+      " | " + (variant.size || "-");
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "حذف";
+    removeButton.style.width = "auto";
+    removeButton.style.marginRight = "10px";
+    removeButton.style.background = "#d32f2f";
+
+    removeButton.addEventListener("click", () => {
+      selectedBarcodeLabels.splice(index, 1);
+      renderBarcodeQueue();
+    });
+
+    row.append(info, removeButton);
+    list.appendChild(row);
+  });
+}
+
+function clearBarcodeQueue() {
+  selectedBarcodeLabels = [];
+
+  document.getElementById("label-print-area").innerHTML = "";
+
+  renderBarcodeQueue();
+  }
+  function showToast(message) {
+    window.mahsoToastAuto(message);
+  }
+function formatPrice(value) {
+  if (value === null || value === undefined || value === "") {
+return "ثبت نشده";
+  }
+
+  return Number(value).toLocaleString("fa-IR") + " تومان";
+}
+
+function formatSalePriceInput(input) {
+  const value = String(input.value || "")
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[^0-9]/g, "");
+  input.value = value ? Number(value).toLocaleString("en-US") : "";
+}
+
+function getSalePrice(inputId) {
+  const raw = document.getElementById(inputId).value.replace(/,/g, "").trim();
+  if (!raw) throw new Error("لطفاً قیمت فروش را وارد کن.");
+  const price = Number(raw);
+  if (!Number.isSafeInteger(price) || price <= 0) {
+    throw new Error("قیمت فروش باید عدد صحیح و بیشتر از صفر باشد.");
+  }
+  return price;
+}
+
+function editVariant(variant) {
+  editingVariantId = variant.id;
+
+  document.getElementById("edit-color").value = variant.color || "";
+  document.getElementById("edit-size").value = variant.size || "";
+  document.getElementById("edit-sale-price").value =
+    variant.sale_price ? Number(variant.sale_price).toLocaleString("en-US") : "";
+  document.getElementById("edit-barcode").value = variant.barcode || "";
+  document.getElementById("edit-message").textContent = "";
+
+  document.getElementById("edit-variant-form").style.display = "block";
+
+  document.getElementById("edit-variant-form").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function editProduct(product) {
+  editingProductId = product.id;
+
+  document.getElementById("edit-product-name").value = product.name || "";
+  document.getElementById("edit-product-category").value =
+    product.category || "";
+  document.getElementById("edit-product-message").textContent = "";
+
+  document.getElementById("edit-product-form").style.display = "block";
+
+  document.getElementById("edit-product-form").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+// ویرایش تنوع
+document.getElementById("cancel-edit").addEventListener("click", () => {
+  editingVariantId = null;
+  document.getElementById("edit-variant-form").style.display = "none";
+});
+
+document.getElementById("update-variant").addEventListener("click", async () => {
+  const color = document.getElementById("edit-color").value.trim();
+  const size = document.getElementById("edit-size").value.trim();
+  const barcode = document.getElementById("edit-barcode").value.trim();
+  const message = document.getElementById("edit-message");
+  const button = document.getElementById("update-variant");
+
+  if (!editingVariantId) {
+    message.textContent = "تنوعی برای ویرایش انتخاب نشده است.";
+    return;
+  }
+
+  if (!color || !size) {
+    message.textContent = "رنگ و سایز را وارد کن.";
+    return;
+  }
+
+  let salePrice;
+
+  try {
+    salePrice = getSalePrice("edit-sale-price");
+  } catch (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "در حال ذخیره تغییرات...";
+
+  try {
+    if (barcode) {
+      const { data: existing, error: checkError } = await supabaseClient
+        .from("product_variants")
+        .select("id")
+        .eq("barcode", barcode)
+        .neq("id", editingVariantId)
+        .limit(1);
+
+      if (checkError) throw checkError;
+
+      if (existing && existing.length > 0) {
+        throw new Error("این بارکد قبلاً استفاده شده است.");
+      }
+    }
+
+    const { error } = await supabaseClient
+      .from("product_variants")
+      .update({
+        color: color,
+        size: size,
+        sale_price: salePrice,
+        barcode: barcode || null
+      })
+      .eq("id", editingVariantId);
+
+    if (error) {
+      if (error.code === "23505") {
+        throw new Error("این بارکد قبلاً استفاده شده است.");
+      }
+      throw error;
+    }
+
+    message.textContent = "تغییرات با موفقیت ذخیره شد.";
+    editingVariantId = null;
+
+    await startProductsPage();
+
+    document.getElementById("edit-variant-form").style.display = "none";
+
+  } catch (error) {
+    message.textContent = "خطا: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ویرایش محصول
+document.getElementById("cancel-product-edit").addEventListener("click", () => {
+  editingProductId = null;
+  document.getElementById("edit-product-form").style.display = "none";
+});
+
+document.getElementById("update-product").addEventListener("click", async () => {
+  const name = document.getElementById("edit-product-name").value.trim();
+  const category = document.getElementById("edit-product-category").value;
+  const message = document.getElementById("edit-product-message");
+  const button = document.getElementById("update-product");
+
+  if (!editingProductId) {
+    message.textContent = "محصولی برای ویرایش انتخاب نشده است.";
+    return;
+  }
+
+  if (!name) {
+    message.textContent = "نام کالا را وارد کن.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "در حال ذخیره تغییرات...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("products")
+      .update({
+        name: name,
+        category: category || null
+      })
+      .eq("id", editingProductId);
+
+    if (error) throw error;
+
+    editingProductId = null;
+
+    await startProductsPage();
+
+    document.getElementById("edit-product-form").style.display = "none";
+    message.textContent = "تغییرات با موفقیت ذخیره شد.";
+
+  } catch (error) {
+    message.textContent = "خطا: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// دریافت اطلاعات و نمایش کالاها
+async function startProductsPage() {
+  const message = document.getElementById("message");
+  const productList = document.getElementById("product-list");
+
+  try {
+    const loggedIn = await checkLogin();
+
+    if (!loggedIn) {
+      window.location.href = "index.html";
+      return;
+    }
+
+    message.textContent = "در حال دریافت کالاها...";
+
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("id, name, category, stock_quantity, average_cost")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const { data: inactiveProducts, error: inactiveError } =
+      await supabaseClient
+        .from("products")
+        .select("id, name, category, stock_quantity, average_cost")
+        .eq("is_active", false)
+        .order("created_at", { ascending: false });
+
+    if (inactiveError) throw inactiveError;
+
+    const { data: variants, error: variantsError } =
+      await supabaseClient
+        .from("product_variants")
+        .select("id, product_id, color, size, variant_code, barcode, stock_quantity, sale_price")
+        .eq("is_active", true);
+
+    if (variantsError) throw variantsError;
+productsCache = data.map(product => ({
+  ...product,
+  product_variants: variants.filter(v => v.product_id === product.id)
+}));
+    const { data: inactiveVariants, error: inactiveVariantsError } =
+      await supabaseClient
+        .from("product_variants")
+        .select("id, product_id, color, size, variant_code, barcode, stock_quantity, sale_price")
+        .eq("is_active", false);
+
+    if (inactiveVariantsError) throw inactiveVariantsError;
+    // تنوع خالیِ پیش‌فرض برای کالایی که رنگ و سایز دارد نمایش داده نمی‌شود
+    const shownInactive = inactiveVariants.filter(v => v.color || v.size ||
+      ![...variants, ...inactiveVariants].some(o => o.product_id === v.product_id && (o.color || o.size)));
+let inactiveProductVariants = [];
+
+if (inactiveProducts.length > 0) {
+  const { data: productVariants, error: productVariantsError } =
+    await supabaseClient
+      .from("product_variants")
+      .select("id, product_id, color, size, variant_code, barcode, stock_quantity, sale_price")
+        .in(
+          "product_id",
+          inactiveProducts.map(product => product.id)
+        )
+        .eq("is_active", false);
+
+  if (productVariantsError) throw productVariantsError;
+
+  inactiveProductVariants = productVariants || [];
+  }
+// محصولات غیرفعال
+const inactiveList = document.getElementById("inactive-product-list");
+inactiveList.innerHTML = "";
+
+if (inactiveProducts.length === 0) {
+  inactiveList.innerHTML =
+    '<tr><td colspan="12">محصول غیرفعالی وجود ندارد.</td></tr>';
+} else {
+  let inactiveRowNumber = 0;
+
+  inactiveProducts.forEach(product => {
+
+    const allProductVariants = inactiveProductVariants.filter(
+  variant => variant.product_id === product.id
+);
+
+    const hasRealVariants = allProductVariants.some(
+      variant => variant.color || variant.size
+    );
+
+    const productVariants = allProductVariants.filter(variant => {
+      if (hasRealVariants && !variant.color && !variant.size) {
+        return false;
+      }
+      return true;
+    });
+
+    const rows = productVariants.length ? productVariants : [null];
+
+    rows.forEach(variant => {
+      inactiveRowNumber++;
+
+      const tr = document.createElement("tr");
+
+      const values = [
+        inactiveRowNumber,
+        product.name,
+        product.category || "بدون دسته",
+        variant ? (variant.color || "-") : "-",
+        variant ? (variant.size || "-") : "-",
+        variant ? variant.stock_quantity : product.stock_quantity,
+        variant ? (variant.barcode || "-") : "-",
+                "—",
+        formatPrice(product.average_cost),
+        variant ? formatPrice(variant.sale_price) : "ثبت نشده"
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      // ویرایش محصول
+      const editCell = document.createElement("td");
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.textContent = "ویرایش محصول";
+      editButton.style.backgroundColor = "#1976d2";
+      editButton.addEventListener("click", () => {
+        editProduct(product);
+      });
+
+      editCell.appendChild(editButton);
+      tr.appendChild(editCell);
+
+      // فعال‌سازی مجدد محصول
+      const activateCell = document.createElement("td");
+
+      const activateButton = document.createElement("button");
+      activateButton.type = "button";
+      activateButton.textContent = "فعال‌سازی مجدد";
+      activateButton.style.backgroundColor = "#388e3c";
+
+      activateButton.addEventListener("click", async () => {
+        activateButton.disabled = true;
+
+        try {
+          const { error } = await supabaseClient
+            .from("products")
+            .update({ is_active: true })
+            .eq("id", product.id);
+
+          if (error) throw error;
+
+          await startProductsPage();
+
+        } catch (error) {
+          activateButton.disabled = false;
+          mahsoToast("خطا در فعال‌سازی: " + error.message, "error");
+        }
+      });
+
+      activateCell.appendChild(activateButton);
+      tr.appendChild(activateCell);
+
+      inactiveList.appendChild(tr);
+    });
+  });
+  }
+// تنوع‌های غیرفعال
+const inactiveVariantList =
+  document.getElementById("inactive-variant-list");
+
+inactiveVariantList.innerHTML = "";
+
+inactiveProductsCache = [...data, ...inactiveProducts];
+inactiveVariantsCache = shownInactive;
+
+if (shownInactive.length === 0) {
+  inactiveVariantList.innerHTML =
+    '<tr><td colspan="10">تنوع غیرفعالی وجود ندارد.</td></tr>';
+} else {
+  let inactiveVariantRowNumber = 0;
+
+  shownInactive.forEach(variant => {
+    inactiveVariantRowNumber++;
+
+    const product = [...data, ...inactiveProducts].find(
+      p => p.id === variant.product_id
+    );
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      inactiveVariantRowNumber,
+      product ? product.name : "کالای نامشخص",
+      product ? (product.category || "بدون دسته") : "-",
+      variant.color || "-",
+      variant.size || "-",
+      variant.variant_code || "-",
+      variant.barcode || "-",
+      formatPrice(variant.sale_price),
+      variant.stock_quantity
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    const actionCell = document.createElement("td");
+
+    const activateButton = document.createElement("button");
+    activateButton.type = "button";
+    activateButton.textContent = "فعال‌سازی مجدد";
+    activateButton.style.backgroundColor = "#388e3c";
+
+    activateButton.addEventListener("click", async () => {
+      activateButton.disabled = true;
+
+      try {
+          const { error } = await supabaseClient
+            .from("product_variants")
+            .update({ is_active: true })
+            .eq("id", variant.id);
+          if (error) throw error;
+
+        await startProductsPage();
+
+      } catch (error) {
+        activateButton.disabled = false;
+        mahsoToast("خطا در فعال‌سازی: " + error.message, "error");
+      }
+    });
+
+    actionCell.appendChild(activateButton);
+    tr.appendChild(actionCell);
+
+    inactiveVariantList.appendChild(tr);
+  });
+  }
+// فهرست کالاهای فعال
+productList.innerHTML = "";
+
+if (data.length === 0) {
+  productList.innerHTML =
+    '<tr><td colspan="12">هنوز کالایی ثبت نشده است.</td></tr>';
+} else {
+  let rowNumber = 0;
+
+  data.forEach(product => {
+
+    const allProductVariants = variants.filter(
+      variant => variant.product_id === product.id
+    );
+
+    const hasRealVariants = allProductVariants.some(
+      variant => variant.color || variant.size
+    );
+
+    const productVariants = allProductVariants.filter(variant => {
+      if (hasRealVariants && !variant.color && !variant.size) {
+        return false;
+      }
+      return true;
+    });
+
+    // همه تنوع‌ها ناموجودند: فقط در فهرست غیرفعال‌ها دیده شود
+    if (!productVariants.length && inactiveVariants.some(v => v.product_id === product.id)) return;
+
+    const rows = productVariants.length ? productVariants : [null];
+
+    rows.forEach((variant, variantIndex) => {
+      rowNumber++;
+
+      const tr = document.createElement("tr");
+
+      const values = [
+        rowNumber,
+        product.name,
+        product.category || "بدون دسته",
+        variant ? (variant.color || "-") : "-",
+        variant ? (variant.size || "-") : "-",
+        variant ? variant.stock_quantity : product.stock_quantity,
+        variant ? (variant.barcode || "-") : "-",
+        variant ? "چاپ برچسب" : "—",
+        formatPrice(product.average_cost),
+        variant ? formatPrice(variant.sale_price) : "ثبت نشده"
+      ];
+
+      values.forEach(value => {
+  const td = document.createElement("td");
+
+  if (value === "چاپ برچسب" && variant) {
+    const quantityInput = document.createElement("input");
+quantityInput.type = "number";
+quantityInput.min = "1";
+quantityInput.step = "1";
+quantityInput.value = "1";
+quantityInput.style.width = "65px";
+quantityInput.style.padding = "8px";
+quantityInput.style.margin = "3px";
+
+const printButton = document.createElement("button");
+printButton.type = "button";
+printButton.textContent = "افزودن به چاپ";
+printButton.style.backgroundColor = "#687b50";
+
+printButton.addEventListener("click", () => {
+  addBarcodeLabelToQueue(variant.id, quantityInput.value);
+});
+
+td.appendChild(quantityInput);
+td.appendChild(printButton);
+  } else {
+    td.textContent = value;
+  }
+
+  tr.appendChild(td);
+});
+
+      // ستون ویرایش محصول و تنوع
+const editCell = document.createElement("td");
+
+const editProductButton = document.createElement("button");
+editProductButton.type = "button";
+editProductButton.textContent = "ویرایش محصول";
+editProductButton.style.backgroundColor = "#1976d2";
+editProductButton.addEventListener("click", () => {
+  editProduct(product);
+});
+
+editCell.appendChild(editProductButton);
+
+if (variant) {
+  const editVariantButton = document.createElement("button");
+  editVariantButton.type = "button";
+  editVariantButton.textContent = "ویرایش تنوع";
+  editVariantButton.addEventListener("click", () => {
+    editVariant(variant);
+  });
+
+  editCell.appendChild(editVariantButton);
+}
+  
+
+tr.appendChild(editCell);
+
+
+      productList.appendChild(tr);
+    });
+  });
+  }
+
+    message.textContent = "دریافت اطلاعات با موفقیت انجام شد.";
+
+  } catch (error) {
+    message.textContent = "خطا: " + error.message;
+    console.error(error);
+  }
+}
+
+function renderInactiveVariantSearch() {
+  const input = document.getElementById("inactive-variant-search");
+  const results = document.getElementById("inactive-variant-search-results");
+
+  if (!input || !results) return;
+
+  const query = input.value.trim().toLowerCase();
+
+  results.innerHTML = "";
+
+  if (!query) {
+    results.innerHTML =
+      '<tr><td colspan="10">برای جستجو، بخشی از مشخصات تنوع را وارد کن.</td></tr>';
+    return;
+  }
+
+  const productsMap = new Map(
+    inactiveProductsCache.map(p => [p.id, p])
+  );
+
+  const matches = inactiveVariantsCache.filter(variant => {
+    const product = productsMap.get(variant.product_id);
+
+    const searchable = [
+      product?.name || "",
+      product?.category || "",
+      variant.color || "",
+      variant.size || "",
+      variant.variant_code || "",
+      variant.barcode || ""
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  if (matches.length === 0) {
+    results.innerHTML =
+      '<tr><td colspan="10">تنوع غیرفعالی با این مشخصات پیدا نشد.</td></tr>';
+    return;
+  }
+
+  matches.forEach((variant, index) => {
+    const product = productsMap.get(variant.product_id);
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      index + 1,
+      product ? product.name : "کالای نامشخص",
+      product ? (product.category || "بدون دسته") : "-",
+      variant.color || "-",
+      variant.size || "-",
+      variant.variant_code || "-",
+      variant.barcode || "-",
+      formatPrice(variant.sale_price),
+      variant.stock_quantity
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    const actionCell = document.createElement("td");
+
+    const activateButton = document.createElement("button");
+    activateButton.type = "button";
+    activateButton.textContent = "فعال‌سازی مجدد";
+    activateButton.style.backgroundColor = "#388e3c";
+
+    activateButton.addEventListener("click", async () => {
+      activateButton.disabled = true;
+
+      try {
+        const { error } = await supabaseClient
+          .from("product_variants")
+          .update({ is_active: true })
+          .eq("id", variant.id);
+
+        if (error) throw error;
+
+
+        await startProductsPage();
+        renderInactiveVariantSearch();
+
+      } catch (error) {
+        activateButton.disabled = false;
+        mahsoToast("خطا در فعال‌سازی: " + error.message, "error");
+      }
+    });
+
+    actionCell.appendChild(activateButton);
+    tr.appendChild(actionCell);
+
+    results.appendChild(tr);
+  });
+  }
+// دکمه‌های باز و بسته کردن بخش‌ها
+function setupToggle(buttonId, contentId, openText, closeText) {
+  document.getElementById(buttonId).addEventListener("click", () => {
+    const content = document.getElementById(contentId);
+    const button = document.getElementById(buttonId);
+
+    if (content.style.display === "none") {
+      content.style.display = "block";
+      button.textContent = closeText;
+    } else {
+      content.style.display = "none";
+      button.textContent = openText;
+    }
+  });
+}
+
+setupToggle(
+  "toggle-inactive-products",
+  "inactive-products-content",
+  "نمایش محصولات غیرفعال",
+  "بستن محصولات غیرفعال"
+);
+
+setupToggle(
+  "toggle-inactive-variants",
+  "inactive-variants-content",
+  "نمایش تنوع‌های غیرفعال",
+  "بستن تنوع‌های غیرفعال"
+);
+
+
+setupToggle(
+  "toggle-product-list",
+  "product-list-content",
+  "نمایش فهرست کالاها +",
+  "بستن فهرست کالاها"
+);
+document
+  .getElementById("inactive-variant-search")
+  .addEventListener("input", renderInactiveVariantSearch);
+startProductsPage();
+document.getElementById("clear-barcode-queue")
+  .addEventListener("click", clearBarcodeQueue);
+  document.getElementById("print-selected-barcodes")
+  .addEventListener("click", printSelectedBarcodes);
+</script>
+<script src="js/label-price.js?v=4"></script>
+<script src="js/home.js"></script>
+<script src="js/pager.js"></script>
+</body>
+</html>
